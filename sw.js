@@ -2,7 +2,7 @@
 // Per pubblicare una nuova versione (testo o app) basta cambiare VERSION.
 // Le immagini (pagine originali, Accordo, icone) stanno in una cache separata che sopravvive agli aggiornamenti:
 // cambiare ASSETS solo se si modifica un'immagine già esistente con lo stesso nome.
-const VERSION = 'tu81-1.8.2';
+const VERSION = 'tu81-1.9.0';
 const ASSETS = 'tu81-assets-1';
 const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'appidx.json', 'appdoc.json', 'manifest.webmanifest'];
 const STATIC = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', e => {
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res.ok) (/\/(pg|asr|img|icons)\//.test(url.pathname) ? a : c).put(req, res.clone());
+      if (res.ok) (/\/(pg|asr|img|icons|circ)\//.test(url.pathname) ? a : c).put(req, res.clone());
       return res;
     } catch (err) {
       return new Response('Offline', {status: 503});
