@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TU 81/08">
+<meta name="theme-color" content="#0b3155">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>TU 81/08 tascabile</title>
+<style>
+:root{
+  --ink:#0b3155; --blue:#0069aa; --bg:#eef2f6; --card:#ffffff; --tx:#16222e; --tx2:#566472; --line:#d6dee6;
+  --hl-p:#f7c1d9; --hl-m:#f6d7b6; --hl-y:#fff27a; --pen:#a3123a; --adm:#8a6d00; --ok:#1d7a4d;
+  --chip:#e2ebf3; --mark:#ffe58a; --fs:17px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){
+  --bg:#0d151d; --card:#16212c; --tx:#e6edf3; --tx2:#9aabb9; --line:#2a3a49; --chip:#1f3142;
+  --hl-p:#6b2441; --hl-m:#5e4326; --hl-y:#5b5210; --pen:#ff7d9c; --adm:#f2cf4d; --ok:#5fd39a; --mark:#7a6510; --blue:#5cb0ea;}}
+:root[data-theme=dark]{ --bg:#0d151d; --card:#16212c; --tx:#e6edf3; --tx2:#9aabb9; --line:#2a3a49; --chip:#1f3142;
+  --hl-p:#6b2441; --hl-m:#5e4326; --hl-y:#5b5210; --pen:#ff7d9c; --adm:#f2cf4d; --ok:#5fd39a; --mark:#7a6510; --blue:#5cb0ea;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+header#top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(var(--safe-t) + 8px) 12px 8px;display:flex;align-items:center;gap:8px;min-height:52px}
+header#top .back{background:none;border:0;color:#fff;font-size:1.6rem;line-height:1;padding:2px 8px 4px 0;min-width:36px}
+header#top .ttl{flex:1;min-width:0}
+header#top .t1{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header#top .t2{font-size:.72rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header#top .hbtn{background:none;border:0;color:#fff;font-size:1.35rem;padding:4px 6px}
+main{padding:12px 12px calc(90px + var(--safe-b));max-width:820px;margin:0 auto}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe-b)}
+nav#tabs a{flex:1;text-align:center;text-decoration:none;color:var(--tx2);font-size:.68rem;padding:7px 0 6px}
+nav#tabs a .i{display:block;font-size:1.3rem;line-height:1.2}
+nav#tabs a.on{color:var(--blue);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.srch{position:relative;margin:2px 0 12px}
+.srch input{width:100%;font-size:1.1rem;padding:14px 44px 14px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);outline:none}
+.srch input:focus{border-color:var(--blue)}
+.srch .x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:1.3rem;color:var(--tx2);padding:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-decoration:none;color:var(--tx);display:flex;gap:10px;align-items:center;min-height:64px}
+.tile .i{font-size:1.5rem}
+.tile b{display:block;font-size:.95rem}
+.tile small{color:var(--tx2);font-size:.72rem;line-height:1.25;display:block}
+h2.sec{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);margin:18px 2px 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.list a,.list .row{display:block;padding:11px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--tx)}
+.list a:first-child,.list .row:first-child{border-top:0}
+.list .n{font-weight:700;color:var(--blue);margin-right:6px}
+.list small{display:block;color:var(--tx2);font-size:.78rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.dot.P{background:var(--pen)} .dot.A{background:var(--adm)}
+details.tit{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.tit>summary{padding:12px 14px;font-weight:700;list-style:none;cursor:pointer}
+details.tit>summary::-webkit-details-marker{display:none}
+details.tit>summary:after{content:"›";float:right;transition:transform .2s;color:var(--tx2)}
+details.tit[open]>summary:after{transform:rotate(90deg)}
+.capo{font-size:.78rem;font-weight:700;color:var(--tx2);padding:10px 14px 4px;border-top:1px solid var(--line);text-transform:uppercase;letter-spacing:.02em}
+.sez{font-size:.75rem;color:var(--tx2);padding:6px 14px 2px;font-style:italic}
+details.tit a{display:block;padding:9px 14px;text-decoration:none;color:var(--tx);border-top:1px solid var(--line)}
+/* reading */
+.uhead{margin:2px 2px 10px}
+.uhead .path{font-size:.74rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.02em}
+.uhead h1{font-size:1.28rem;margin:4px 0 6px;line-height:1.3}
+.uhead .tools{display:flex;gap:8px;flex-wrap:wrap}
+.chipb{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:.82rem;color:var(--tx)}
+.chipb.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.txt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin-bottom:12px}
+.par{margin:10px 0;position:relative;border-radius:6px;transition:background .6s}
+.par.lv1{margin-left:1.1rem}.par.lv2{margin-left:2.2rem}
+.par.flash{background:var(--chip);box-shadow:0 0 0 6px var(--chip)}
+.hh{font-weight:700;margin:16px 0 6px;color:var(--ink)}
+:root[data-theme=dark] .hh{color:#cfe0ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hh{color:#cfe0ee}}
+.hl-p{background:var(--hl-p)} .hl-m{background:var(--hl-m)} .hl-y{background:var(--hl-y)}
+.hl-p,.hl-m,.hl-y{box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px;border-radius:2px}
+a.lk{text-decoration:none;border-bottom:1px solid currentColor}
+span.lk{color:var(--blue)}
+sup.fn{font-size:.65em}
+sup.fn button{border:0;background:var(--chip);border-radius:6px;padding:0 4px;color:var(--blue);font-size:1em;line-height:1.3}
+.sbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.sb{font-size:.74rem;border-radius:8px;padding:3px 8px;text-decoration:none;border:1px solid;line-height:1.35;display:inline-block}
+.sb.P{color:var(--pen);border-color:var(--pen)} .sb.A{color:var(--adm);border-color:var(--adm)}
+.sb b{font-weight:700;white-space:nowrap}
+.calc .v,.out .row b{white-space:nowrap}
+.box{border-radius:12px;margin:12px 0;border:1.5px solid;overflow:hidden;background:var(--card)}
+.box.P{border-color:var(--pen)} .box.A{border-color:var(--adm)}
+.box .bh{padding:8px 12px;font-size:.84rem;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box.P .bh{background:color-mix(in srgb,var(--pen) 12%,transparent)} .box.A .bh{background:color-mix(in srgb,var(--adm) 14%,transparent)}
+.tag{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;border-radius:5px;padding:2px 6px;color:#fff}
+.P .tag,.tag.P{background:var(--pen)} .A .tag,.tag.A{background:var(--adm);color:#111}
+.ent{padding:9px 12px;border-top:1px solid var(--line);font-size:.9rem;transition:background .6s}
+.ent.flash{background:var(--chip)}
+.ent .ref{font-weight:700;margin-bottom:2px}
+.ent .ln{margin:3px 0}
+.calc{margin-top:6px;background:var(--chip);border-radius:8px;padding:7px 10px;font-size:.84rem}
+.calc div{margin:2px 0}
+.calc .v{font-weight:800;font-variant-numeric:tabular-nums}
+.calc small{color:var(--tx2)}
+details.aux{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;font-size:.84rem}
+details.aux summary{padding:9px 12px;font-weight:600;color:var(--tx2)}
+details.aux ul{margin:0;padding:0 12px 10px 28px}
+details.aux li{margin:4px 0}
+.tbw{overflow-x:auto;margin:10px -6px;-webkit-overflow-scrolling:touch}
+table.t{border-collapse:collapse;font-size:.8rem;min-width:100%}
+table.t td{border:1px solid var(--line);padding:5px 6px;vertical-align:top}
+table.t tr:first-child td{background:var(--chip);font-weight:600}
+.pgbtn{font-size:.78rem;margin:2px 0 10px}
+figure.pg{margin:10px 0}
+figure.pg img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+figure.pg figcaption{font-size:.74rem;color:var(--tx2)}
+.navpn{display:flex;gap:10px;margin:16px 0}
+.navpn a{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--tx);font-size:.85rem}
+.navpn a small{display:block;color:var(--tx2)}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.res{display:block;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--tx)}
+.res:first-child{border-top:0}
+.res .r1{font-weight:700;font-size:.88rem;color:var(--blue)}
+.res .r2{font-size:.86rem;color:var(--tx);margin-top:2px}
+.direct{background:var(--blue);color:#fff;border-radius:12px;padding:14px;display:block;text-decoration:none;margin-bottom:12px;font-weight:700}
+.direct small{display:block;font-weight:400;opacity:.9}
+.hint{color:var(--tx2);font-size:.82rem;margin:4px 2px 12px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -12px;padding-left:12px;padding-right:12px}
+.filters::-webkit-scrollbar{display:none}
+.filters .chipb{white-space:nowrap;flex:none}
+select,input[type=date],input[type=number],input[type=text].f{font:inherit;font-size:1rem;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);width:100%}
+label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px}
+.out .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.out .row:first-child{border-top:0}
+.out .row b{font-variant-numeric:tabular-nums;text-align:right}
+.warn{color:var(--pen);font-size:.84rem;margin-top:6px}
+.oki{color:var(--ok);font-size:.84rem;margin-top:6px}
+.sel{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.sel:first-child{border-top:0}
+.sel input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+.sel .q{width:80px;flex:none}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.legend span.sw{display:inline-block;width:28px;height:14px;border-radius:3px;margin-right:8px;vertical-align:middle}
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.on{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + var(--safe-b));max-height:80vh;overflow:auto;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+#sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:12px;font-weight:600;font-size:.95rem;text-align:center;text-decoration:none;display:block}
+.btn.sec{background:var(--chip);color:var(--tx)}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+#toast.on{opacity:.95}
+#upd{display:none;position:fixed;top:calc(var(--safe-t) + 60px);left:12px;right:12px;z-index:40;background:var(--ok);color:#fff;border-radius:12px;padding:12px;font-size:.9rem}
+#upd.on{display:flex;gap:10px;align-items:center}
+#upd button{margin-left:auto;background:#fff;color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:700}
+.empty{color:var(--tx2);text-align:center;padding:30px 10px}
+.small{font-size:.8rem;color:var(--tx2)}
+.load{padding:60px 20px;text-align:center;color:var(--tx2)}
+</style>
+</head>
+<body>
+<header id="top"><button class="back" id="bk" aria-label="Indietro" style="visibility:hidden">‹</button><div class="ttl"><div class="t1" id="t1">TU 81/08 tascabile</div><div class="t2" id="t2">D.Lgs. 9 aprile 2008, n. 81</div></div><button class="hbtn" id="hfav" style="display:none" aria-label="Preferito">☆</button></header>
+<div id="upd"><span>Nuova versione disponibile</span><button id="updb">Aggiorna</button></div>
+<main id="view"><div class="load">Caricamento del testo…</div></main>
+<nav id="tabs">
+  <a href="#/" data-t="home"><span class="i">⌕</span>Cerca</a>
+  <a href="#/indice" data-t="indice"><span class="i">☰</span>Articoli</a>
+  <a href="#/allegati" data-t="allegati"><span class="i">▤</span>Allegati</a>
+  <a href="#/sanzioni" data-t="sanzioni"><span class="i">⚖</span>Sanzioni</a>
+  <a href="#/strumenti" data-t="strumenti"><span class="i">⚙</span>Strumenti</a>
+</nav>
+<div id="sheet"><div class="bg"></div><div class="pn"><div class="grab"></div><div id="shc"></div></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const APPV = '1.0.0';
+let D = null;
+const ART = {}, ALL = {}, ORDER = [], AORDER = [];
+const SANZ = [];          // all sanction entries
+const SMAP = {};          // art -> key -> [entries]
+let DOCS = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ');
+const SUF = '(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|nonies|decies|undecies|duodecies|terdecies)';
+const eur = v => { if (v == null) return ''; const [i, d] = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d + ' €'; };
+const r2 = v => Math.round((v + 1e-9) * 100) / 100;
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('tu81.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tu81.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+function rt(runs) { return runs.filter(r => !r[1].includes('s')).map(r => r[0]).join(''); }
+
+/* ---------------- settings ---------------- */
+function applySettings() {
+  const s = LS.get('set', {fs: 100, th: 'auto'});
+  document.documentElement.style.setProperty('--fs', (17 * s.fs / 100).toFixed(1) + 'px');
+  if (s.th === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', s.th);
+}
+applySettings();
+
+/* ---------------- references ---------------- */
+function normN(n) { return String(n).toLowerCase().replace(/\s+/g, '').replace(new RegExp('^(\\d+)-?(' + SUF + ')$'), '$1-$2'); }
+function idLabel(id) {
+  if (!id) return '';
+  if (id[0] === 'p') return 'punto ' + id.slice(1);
+  const m = id.slice(1).split('-');
+  let co = m[0], rest = m.slice(1);
+  if (rest.length && new RegExp('^' + SUF + '$').test(rest[0])) { co += '-' + rest[0]; rest = rest.slice(1); }
+  let s = 'comma ' + co;
+  if (rest.length) s += ', lett. ' + rest.join('-') + ')';
+  return s;
+}
+function refString(kind, n, id) {
+  if (kind === 'a') return 'art. ' + n + (id ? ', ' + idLabel(id) : '') + ', D.Lgs. 81/2008';
+  return 'Allegato ' + n + (id ? ', ' + idLabel(id) : '') + ', D.Lgs. 81/2008';
+}
+// parse "Art. 18, co. 1, lett. a), b-bis), d) e z) prima parte" -> {art, keys[]}
+function parseSRef(ref) {
+  const m = ref.match(new RegExp('Art\\.\\s*(\\d+(?:[\\s-]?' + SUF + ')?)', 'i'));
+  if (!m) return null;
+  const art = normN(m[1]);
+  let rest = ref.slice(m.index + m[0].length);
+  const nextArt = rest.search(/\bart\.\s*\d/i); if (nextArt >= 0) rest = rest.slice(0, nextArt);
+  const keys = [];
+  const cm = rest.match(new RegExp('co(?:\\.|mm[ai])\\s*((?:\\d+(?:[\\s-]?' + SUF + ')?(?:\\s*(?:,|\\be\\b|\\bed\\b)\\s*(?=\\d))?)+)', 'i'));
+  let cos = [];
+  if (cm) cos = (cm[1].match(new RegExp('\\d+(?:[\\s-]?' + SUF + ')?', 'g')) || []).map(normN);
+  const tail = cm ? rest.slice(cm.index + cm[0].length) : rest;
+  const lm = tail.match(/^[\s,]*lett(?:\.|ere|era)\s*([^]*)$/i);
+  let lets = [];
+  if (lm) { const re = new RegExp('\\b([a-z]{1,2}(?:[\\s-]?' + SUF + ')?)\\)', 'g'); let x; while ((x = re.exec(lm[1]))) lets.push(x[1].replace(/\s/, '-')); }
+  if (!cos.length) keys.push('*');
+  for (const c of cos) { if (lets.length && c === cos[cos.length - 1]) lets.forEach(l => keys.push('c' + c + '-' + l)); else keys.push('c' + c); }
+  return {art, keys};
+}
+
+/* ---------------- amounts ---------------- */
+function calcLines(e) {
+  // returns html calc block lines for entry e
+  const out = [];
+  e.lam.forEach((am, i) => {
+    am.a.forEach(a => {
+      if (a.k === 'P') {
+        const q = r2(a.max / 4);
+        out.push(`<div>Ammenda ${eur(a.min)} – ${eur(a.max)} → <b>somma ex art. 21 c. 2 D.Lgs. 758/94 (¼ del massimo): <span class="v">${eur(q)}</span></b>${am.pl ? ' <small>per ciascun lavoratore/unità indicata</small>' : ''}</div>`);
+      } else {
+        const tr = r2(a.max / 3), dm = a.min != null ? r2(a.min * 2) : null;
+        const rid = dm != null ? Math.min(tr, dm) : tr;
+        out.push(`<div>Sanzione amm.va ${a.min != null ? eur(a.min) + ' – ' : 'fino a '}${eur(a.max)} → <b>misura ridotta art. 16 L. 689/81: <span class="v">${eur(rid)}</span></b> <small>(minore tra ⅓ del massimo ${eur(tr)}${dm != null ? ' e doppio del minimo ' + eur(dm) : ''})</small>${a.min != null ? `<br><small>Estinzione agevolata con regolarizzazione (art. 301-bis): ${eur(a.min)}</small>` : ''}${am.pl ? ' <small>· per ciascun lavoratore/unità indicata</small>' : ''}</div>`);
+      }
+    });
+    if (am.arr && !am.a.some(a => a.k === 'P')) out.push(`<div><b>Pena del solo arresto</b> <small>— non rientra nella prescrizione ex artt. 20-21 D.Lgs. 758/94 (riservata a contravvenzioni con ammenda, sola o alternativa all'arresto)</small></div>`);
+  });
+  return out.length ? `<div class="calc">${out.join('')}</div>` : '';
+}
+function badgeSummary(e) {
+  const a = e.am.a[0];
+  let t = '';
+  if (e.kind === 'P') {
+    t = e.am.alt ? 'arresto o ammenda' : (e.am.a.some(x => x.k === 'P') ? 'ammenda' : (e.am.arr ? 'arresto' : 'penale'));
+    const p = e.am.a.find(x => x.k === 'P');
+    if (p) t += ` · ¼ max <b>${eur(r2(p.max / 4))}</b>`;
+  } else {
+    t = 'amministrativa';
+    if (a) t += ` · ${a.min != null ? eur(a.min) + '–' : 'fino a '}${eur(a.max)}`;
+  }
+  return t;
+}
+const DESTS = [
+  ['dl', 'Datore di lavoro / dirigente', /datore|datori|dirigent/i],
+  ['pr', 'Preposto', /prepost/i],
+  ['lav', 'Lavoratori', /\blavorator(e|i)\b(?! autonom)/i],
+  ['aut', 'Lavoratori autonomi', /autonom/i],
+  ['mc', 'Medico competente', /medic/i],
+  ['com', 'Committente / resp. lavori', /committent|responsabil[ie] dei lavori/i],
+  ['coo', 'Coordinatori', /coordinator/i],
+  ['fab', 'Fabbricanti, fornitori, installatori', /costruttor|fornitor|installator|noleggiator|concedent|fabbricant|progettist/i],
+];
+function destTags(d) { const t = DESTS.filter(x => x[2].test(d)).map(x => x[0]); return t.length ? t : ['alt']; }
+
+/* ---------------- prepare data ---------------- */
+function prep() {
+  for (const u of D.arts) { u.kind = 'a'; ART[u.n] = u; ORDER.push(u.n); }
+  for (const u of D.alls) { u.kind = 'l'; ALL[u.n.toUpperCase()] = u; AORDER.push(u.n); }
+  const docs = [];
+  for (const u of D.arts) {
+    docs.push({k: 'T', u, id: '', t: norm('art ' + u.n + ' ' + u.t), raw: u.t});
+    let bi = 0;
+    u.b.forEach((b, i) => {
+      if (b.k === 'p') { const raw = rt(b.r); docs.push({k: 'P', u, id: b.id || '', t: norm(raw), raw}); }
+      else if (b.k === 'tab') { b.rows.forEach(r => { const raw = r.filter(Boolean).map(c => c[0]).join(' · '); if (raw.trim()) docs.push({k: 'P', u, id: '', t: norm(raw), raw}); }); }
+      else if (b.k === 'box') {
+        b.bi = bi++;
+        b.e.forEach((e, ei) => {
+          e.kind = b.kind; e.dest = b.dest; e.u = u; e.bi = b.bi; e.ei = ei;
+          e.raw = e.l.map(rt).join(' ');
+          e.tags = destTags(b.dest);
+          const pr = parseSRef(e.ref || '') || {art: u.n, keys: ['*']};
+          e.tgt = pr.art; e.keys = pr.keys;
+          SANZ.push(e);
+          const m = (SMAP[pr.art] = SMAP[pr.art] || {});
+          for (const k of pr.keys) (m[k] = m[k] || []).push(e);
+          docs.push({k: 'S', u, id: 'e' + b.bi + '-' + ei, t: norm(e.raw + ' ' + b.dest), raw: e.raw, e});
+        });
+      } else if (b.k === 'aux' && /interpell|circolar|decret|document/i.test(b.lab)) {
+        b.i.forEach(it => { const raw = rt(it); docs.push({k: 'X', u, id: '', t: norm(raw), raw}); });
+      }
+    });
+  }
+  for (const u of D.alls) {
+    docs.push({k: 'T', u, id: '', t: norm('allegato all ' + u.n + ' ' + u.t), raw: u.t});
+    u.b.forEach(b => {
+      if (b.k === 'p' || b.k === 'h') { const raw = rt(b.r); docs.push({k: 'P', u, id: b.id || '', t: norm(raw), raw}); }
+      else if (b.k === 'tab') { b.rows.forEach(r => { const raw = r.filter(Boolean).map(c => c[0]).join(' · '); if (raw.trim()) docs.push({k: 'P', u, id: '', t: norm(raw), raw}); }); }
+    });
+  }
+  DOCS = docs;
+}
+
+/* ---------------- link resolution inside text ---------------- */
+const EXT = /decret|legge|\bl\.\s*\d|d\.\s*lgs|d\.\s*p\.\s*r|codice|costituzion|regolament|direttiv|\br\.\s*d\.|\bn\.\s*\d|c\.\s*c\.|c\.\s*p\./i;
+const NUMS = '(\\d+(?:[\\s-]*' + SUF + ')?)';
+function target(art, co, le) {
+  // verify existence; degrade gracefully
+  const u = ART[art]; if (!u) return null;
+  if (!co) return '#/art/' + art;
+  const cid = 'c' + normN(co);
+  if (!findBlock(u, cid)) return null;           // comma not in this article: probably another act
+  if (le) { const lid = cid + '-' + le.replace(/\s+/, '-').toLowerCase(); if (findBlock(u, lid)) return '#/art/' + art + '/' + lid; }
+  return '#/art/' + art + '/' + cid;
+}
+function annexTarget(n, pt) {
+  const u = ALL[String(n).toUpperCase()]; if (!u) return null;
+  if (pt) { let id = 'p' + pt.replace(/\.$/, ''); while (id && !findBlock(u, id) && id.includes('.')) id = id.slice(0, id.lastIndexOf('.')); if (findBlock(u, id)) return '#/all/' + u.n + '/' + id; }
+  return '#/all/' + u.n;
+}
+function resolveLink(t, ctx, adjacent) {
+  const s = t.trim().replace(/\s+/g, ' ');
+  const L = adjacent ? ctx.last : null;
+  let m;
+  if ((m = s.match(/^(?:all\.?|allegat[oi])\s+([IVXL]+|3A|3B)(?:[\s-]*(bis|ter))?\b(?:,?\s*(?:punt[oi])\s*(\d+(?:\.\d+)*))?/i))) {
+    const n = m[1].toUpperCase() + (m[2] ? '-' + m[2].toLowerCase() : '');
+    ctx.last = ALL[n.toUpperCase()] ? {all: n} : null;
+    return annexTarget(n, m[3]);
+  }
+  if (/^presente articolo/i.test(s)) return ctx.art ? '#/art/' + ctx.art : null;
+  if (/^presente comma/i.test(s)) return ctx.art && ctx.co ? target(ctx.art, ctx.co) : null;
+  if (/^presente allegato/i.test(s)) return ctx.all ? '#/all/' + ctx.all : null;
+  if ((m = s.match(/^punt[oi]\s+(\d+(?:\.\d+)*)/i))) {
+    const an = (L && L.all) || ctx.all; if (!an) return null;
+    return annexTarget(an, m[1]);
+  }
+  if ((m = s.match(/^(\d+(?:\.\d+)+)\.?$/))) {           // bare annex point "1.4.3"
+    const an = (L && L.all) || ctx.all; if (!an) return null;
+    return annexTarget(an, m[1]);
+  }
+  if ((m = s.match(new RegExp('^(?:art\\.?|articol[oi])\\s*' + NUMS, 'i')))) {
+    if (EXT.test(s.slice(m[0].length)) && !/presente decreto/i.test(s)) { ctx.last = null; return null; }
+    const art = normN(m[1]);
+    if (!ART[art]) { ctx.last = null; return null; }
+    const co = s.match(new RegExp('(?:comma|commi|co\\.)\\s*' + NUMS, 'i'));
+    const le = s.match(new RegExp('(?:lettera|lettere|lett\\.)\\s*([a-z]{1,2}(?:[\\s-]*' + SUF + ')?)\\)', 'i'));
+    ctx.last = {art, co: co ? normN(co[1]) : null, ty: co ? 'co' : 'art'};
+    return target(art, co && co[1], le && le[1]);
+  }
+  if ((m = s.match(new RegExp('^(?:comma|commi|co\\.)\\s*' + NUMS, 'i')))) {
+    if (EXT.test(s)) return null;
+    const art = (L && L.art) ? L.art : ctx.art;
+    if (!art) return null;
+    const le = s.match(new RegExp('(?:lettera|lettere|lett\\.)\\s*([a-z]{1,2}(?:[\\s-]*' + SUF + ')?)\\)', 'i'));
+    ctx.last = {art, co: normN(m[1]), ty: 'co'};
+    return target(art, m[1], le && le[1]);
+  }
+  if ((m = s.match(new RegExp('^' + NUMS + '\\s*,\\s*(?:comma|commi|co\\.)\\s*' + NUMS, 'i'))) && L && L.ty === 'art') {
+    const art = normN(m[1]); if (!ART[art]) return null;
+    ctx.last = {art, co: normN(m[2]), ty: 'co'};
+    return target(art, m[2]);
+  }
+  if ((m = s.match(new RegExp('^' + NUMS + '$', 'i'))) && L) {
+    if (L.ty === 'co') { const r = target(L.art, m[1]); if (r) ctx.last = {art: L.art, co: normN(m[1]), ty: 'co'}; return r; }
+    if (L.ty === 'art') { const art = normN(m[1]); if (!ART[art]) return null; ctx.last = {art, co: null, ty: 'art'}; return '#/art/' + art; }
+    return null;
+  }
+  if ((m = s.match(new RegExp('^(?:lettera|lettere|lett\\.)?\\s*([a-z]{1,2}(?:[\\s-]*' + SUF + ')?)\\)', 'i')))) {
+    const base = (L && L.art) ? L : (ctx.art ? {art: ctx.art, co: ctx.co} : null);
+    if (!base || !base.co) return null;
+    return target(base.art, base.co, m[1]);
+  }
+  return null;
+}
+function R(runs, ctx) {
+  let h = '', gap = '';
+  ctx.last = null;
+  for (const [t, f] of runs) {
+    if (f.includes('s')) {
+      for (const n of t.match(/\d+/g) || []) h += `<sup class="fn"><button data-fn="${n}">${n}</button></sup>`;
+      continue;
+    }
+    let cls = '';
+    if (f.includes('p')) cls = 'hl-p'; else if (f.includes('m')) cls = 'hl-m'; else if (f.includes('y')) cls = 'hl-y';
+    let inner = esc(t);
+    if (f.includes('l')) {
+      const adjacent = gap.length < 12 && /^[\s,;]*(?:e|o|ed|od|nonché|ovvero)?[\s,]*$/i.test(gap);
+      const href = resolveLink(t, ctx, adjacent);
+      inner = href ? `<a class="lk" href="${href}">${inner}</a>` : `<span class="lk">${inner}</span>`;
+      gap = '';
+    } else gap += t;
+    h += cls ? `<span class="${cls}">${inner}</span>` : inner;
+  }
+  return h;
+}
+
+/* ---------------- shell ---------------- */
+function setHead(t1, t2, opts = {}) {
+  $('#t1').textContent = t1; $('#t2').textContent = t2 || '';
+  $('#bk').style.visibility = opts.back ? 'visible' : 'hidden';
+  const hf = $('#hfav');
+  if (opts.fav) {
+    hf.style.display = ''; const on = isFav(opts.fav.h); hf.textContent = on ? '★' : '☆';
+    hf.onclick = () => { toggleFav(opts.fav); hf.textContent = isFav(opts.fav.h) ? '★' : '☆'; };
+  } else hf.style.display = 'none';
+}
+function setTab(t) { document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t)); }
+$('#bk').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+function sheet(html) { $('#shc').innerHTML = html; $('#sheet').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); }
+$('#sheet .bg').onclick = closeSheet;
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copiato'); } catch (e) { prompt('Copia:', t); } }
+function isFav(h) { return LS.get('fav', []).some(f => f.h === h); }
+function toggleFav(f) { let a = LS.get('fav', []); if (a.some(x => x.h === f.h)) a = a.filter(x => x.h !== f.h); else a.unshift(f); LS.set('fav', a); toast(isFav(f.h) ? 'Aggiunto ai preferiti' : 'Rimosso dai preferiti'); }
+function addRecent(f) { let a = LS.get('rec', []).filter(x => x.h !== f.h); a.unshift(f); LS.set('rec', a.slice(0, 15)); }
+
+/* ---------------- router ---------------- */
+let lastScroll = {};
+window.addEventListener('hashchange', route);
+function route() {
+  if (!D) return;
+  closeSheet();
+  const h = location.hash || '#/';
+  const [path, qs] = h.slice(1).split('?');
+  const p = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const q = new URLSearchParams(qs || '');
+  const v = $('#view');
+  v.onclick = null; v.oninput = null; v.onchange = null;
+  window.scrollTo(0, 0);
+  try {
+    if (!p.length) return vHome(v, q);
+    switch (p[0]) {
+      case 'indice': return vIndice(v);
+      case 'allegati': return vAllegati(v);
+      case 'art': return vArt(v, p[1], p[2]);
+      case 'all': return vAll(v, p[1], p[2]);
+      case 'sanzioni': return vSanz(v, q);
+      case 'strumenti': return vTools(v);
+      case 'sosp': return vSosp(v);
+      case 'calc': return vCalc(v, q);
+      case 'pref': return vPref(v);
+      case 'info': return vInfo(v);
+      case 'pg': return vPg(v, p[1]);
+    }
+  } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
+  v.innerHTML = '<div class="empty">Pagina non trovata</div>';
+}
+
+/* ---------------- home + search ---------------- */
+const SYN = {
+  'dpi': ['dispositivi di protezione individuale', 'dispositivo di protezione individuale'],
+  'dvr': ['documento di valutazione dei rischi', 'valutazione dei rischi'],
+  'pos': ['piano operativo di sicurezza'], 'psc': ['piano di sicurezza e di coordinamento', 'piano di sicurezza e coordinamento'],
+  'pimus': ['montaggio, uso e smontaggio', 'pi.m.u.s'], 'duvri': ['documento unico di valutazione dei rischi', 'interferenze'],
+  'cse': ["coordinatore per l'esecuzione"], 'csp': ['coordinatore per la progettazione'],
+  'rspp': ['responsabile del servizio di prevenzione'], 'aspp': ['addetto al servizio di prevenzione'],
+  'rls': ['rappresentante dei lavoratori per la sicurezza'], 'mc': ['medico competente'], 'spp': ['servizio di prevenzione e protezione'],
+  'imbracatura': ['anticaduta', 'imbracature', 'cadute dall\'alto'], 'imbragatura': ['anticaduta', 'imbracature'],
+  'linea vita': ['ancoraggio', 'anticaduta'], 'trabattello': ['ponti su ruote', 'ponte su ruote'], 'trabattelli': ['ponti su ruote'],
+  'ponteggio': ['ponteggi'], 'parapetto': ['parapetti'], 'scala': ['scale'], 'scavo': ['scavi'], 'cartello': ['cartelli', 'segnaletica'],
+  'estintore': ['estintori', 'antincendio'], 'pls': ['piattaforme di lavoro', 'piattaforme mobili'], 'ple': ['piattaforme di lavoro elevabili', 'piattaforme mobili elevabili'],
+  'gru': ['apparecchi di sollevamento', 'gru'], 'muletto': ['carrelli elevatori', 'carrello elevatore'], 'carrello': ['carrelli elevatori'],
+  'notifica': ['notifica preliminare'], 'lavoro nero': ['lavoro irregolare', 'senza preventiva comunicazione'],
+  'sospensione': ['provvedimento di sospensione'], 'formazione': ['formazione'], 'amianto': ['amianto'],
+  'vdt': ['videoterminali', 'videoterminale'], 'rumore': ['rumore'], 'vibrazioni': ['vibrazioni'],
+  'patente a crediti': ['patente', 'crediti'], 'tesserino': ['tessera di riconoscimento'], 'badge': ['tessera di riconoscimento'],
+  'luoghi confinati': ['ambienti confinati', 'sospetti di inquinamento', 'spazi confinati'],
+};
+function vHome(v, q) {
+  setTab('home'); setHead('TU 81/08 tascabile', 'D.Lgs. 81/2008 · ed. ottobre 2026');
+  const query = q.get('q') || '';
+  v.innerHTML = `
+  <div class="srch"><input id="qi" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Es. 71 4 a · all IV 1.4 · parapetto" value="${esc(query)}"><button class="x" id="qx" aria-label="Cancella">✕</button></div>
+  <div id="qr"></div>`;
+  const qi = $('#qi'), qr = $('#qr');
+  const run = () => {
+    const val = qi.value.trim();
+    history.replaceState(null, '', val ? '#/?q=' + encodeURIComponent(val) : '#/');
+    qr.innerHTML = val ? searchHTML(val) : homeHTML();
+  };
+  qi.addEventListener('input', () => { clearTimeout(run.h); run.h = setTimeout(run, 180); });
+  qi.addEventListener('keydown', e => { if (e.key === 'Enter') { qi.blur(); const d = qr.querySelector('.direct'); if (d) location.hash = d.getAttribute('href'); } });
+  $('#qx').onclick = () => { qi.value = ''; run(); qi.focus(); };
+  run();
+}
+function homeHTML() {
+  const rec = LS.get('rec', []);
+  return `
+  <div class="hint">Cerca per riferimento (<b>18 1 d</b>, <b>art 71 c 4 lett a</b>, <b>all XVIII 2.1.5</b>) o per parola (<b>parapetto</b>, <b>DPI</b>, <b>notifica</b>).</div>
+  <div class="tiles">
+    <a class="tile" href="#/indice"><span class="i">☰</span><span><b>Articoli</b><small>Indice per Titolo e Capo</small></span></a>
+    <a class="tile" href="#/allegati"><span class="i">▤</span><span><b>Allegati</b><small>I – LI, tabelle e figure</small></span></a>
+    <a class="tile" href="#/sanzioni"><span class="i">⚖</span><span><b>Sanzioni</b><small>Per destinatario e tipo</small></span></a>
+    <a class="tile" href="#/sosp"><span class="i">⛔</span><span><b>Sospensione</b><small>Art. 14 e Allegato I</small></span></a>
+    <a class="tile" href="#/calc"><span class="i">📅</span><span><b>Termini 758/94</b><small>Scadenze e somma</small></span></a>
+    <a class="tile" href="#/pref"><span class="i">★</span><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
+  </div>
+  ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
+}
+function parseRefQuery(q) {
+  let s = norm(q).trim();
+  let m = s.match(new RegExp('^(?:all(?:egato)?\\.?\\s*)([ivxl]+|3a|3b)(?:[\\s-]*(bis|ter))?(?:[\\s,]*(?:p(?:unto|\\.)?\\s*)?(\\d+(?:\\.\\d+)*)\\.?)?$'));
+  if (m) {
+    const n = m[1].toUpperCase() + (m[2] ? '-' + m[2] : '');
+    const u = ALL[n.toUpperCase()]; if (!u) return null;
+    let id = m[3] ? 'p' + m[3] : null;
+    if (id && !findBlock(u, id)) { while (id && !findBlock(u, id) && id.includes('.')) id = id.slice(0, id.lastIndexOf('.')); if (id && !findBlock(u, id)) id = null; }
+    return {h: '#/all/' + u.n + (id ? '/' + id : ''), l: 'Allegato ' + u.n + (id ? ', ' + idLabel(id) : ''), s: u.t};
+  }
+  s = s.replace(/^(?:art(?:icolo)?\.?\s*)/, '');
+  m = s.match(new RegExp('^(\\d+)(?:[\\s-]*(' + SUF + '))?(?:[\\s.,]*(?:c(?:omma|o)?\\.?\\s*)?(\\d+)(?:[\\s-]*(' + SUF + '))?)?(?:[\\s.,]*(?:l(?:ett(?:era)?)?\\.?\\s*)?([a-z]{1,2})(?:[\\s-]*(' + SUF + '))?\\)?)?$'));
+  if (!m) return null;
+  const art = m[1] + (m[2] ? '-' + m[2] : '');
+  const u = ART[art]; if (!u) return null;
+  let id = null;
+  if (m[3]) { id = 'c' + m[3] + (m[4] ? '-' + m[4] : ''); if (m[5]) id += '-' + m[5] + (m[6] ? '-' + m[6] : ''); }
+  if (id && !findBlock(u, id)) { const c = 'c' + m[3] + (m[4] ? '-' + m[4] : ''); id = findBlock(u, c) ? c : null; }
+  return {h: '#/art/' + art + (id ? '/' + id : ''), l: 'Art. ' + art + (id ? ', ' + idLabel(id) : ''), s: u.t};
+}
+function commaOf(id) { const p = id.slice(1).split('-'); return (p.length > 1 && new RegExp('^' + SUF + '$').test(p[1])) ? p[0] + '-' + p[1] : p[0]; }
+function findBlock(u, id) { return u.b.find(b => b.id === id); }
+function snippet(raw, alts) {
+  const n = norm(raw); let pos = -1, len = 0;
+  for (const a of alts) { const p = n.indexOf(a); if (p >= 0 && (pos < 0 || p < pos)) { pos = p; len = a.length; } }
+  if (pos < 0) return esc(raw.slice(0, 140)) + (raw.length > 140 ? '…' : '');
+  const a = Math.max(0, pos - 60), b = Math.min(raw.length, pos + len + 90);
+  return (a > 0 ? '…' : '') + esc(raw.slice(a, pos)) + '<mark>' + esc(raw.slice(pos, pos + len)) + '</mark>' + esc(raw.slice(pos + len, b)) + (b < raw.length ? '…' : '');
+}
+function searchHTML(q) {
+  const direct = parseRefQuery(q);
+  let html = direct ? `<a class="direct" href="${direct.h}">→ ${esc(direct.l)}<small>${esc(direct.s)}</small></a>` : '';
+  let qn = norm(q).trim();
+  if (direct && !/[a-z]{3,}/.test(qn.replace(/\b(art|articolo|all|allegato|comma|lett|lettera|punto|bis|ter|quater)\b/g, ''))) return html + '<div class="hint">Premi Invio o tocca il riferimento per aprirlo.</div>';
+  const groups = [];
+  for (const k of Object.keys(SYN).sort((a, b) => b.length - a.length)) {
+    if (k.includes(' ') && qn.includes(k)) { groups.push([k, ...SYN[k].map(norm)]); qn = qn.replace(k, ' '); }
+  }
+  for (const t of qn.split(/\s+/).filter(t => t.length > 1 || /\d/.test(t))) groups.push([t, ...(SYN[t] || []).map(norm)]);
+  if (!groups.length) return html;
+  const all = groups.flat();
+  const res = {T: [], P: [], S: [], X: []};
+  for (const d of DOCS) {
+    if (groups.every(g => g.some(a => d.t.includes(a)))) res[d.k].push(d);
+  }
+  const href = d => (d.u.kind === 'a' ? '#/art/' + d.u.n : '#/all/' + d.u.n) + (d.id ? '/' + d.id : '');
+  const lab = d => (d.u.kind === 'a' ? 'Art. ' + d.u.n : 'All. ' + d.u.n) + (d.id && d.id[0] !== 'e' ? ', ' + idLabel(d.id) : '');
+  const tot = res.T.length + res.P.length + res.S.length + res.X.length;
+  if (!tot) return html + '<div class="empty">Nessun risultato. Prova con un sinonimo o con meno parole.</div>';
+  if (res.T.length) html += `<h2 class="sec">Titoli (${res.T.length})</h2><div class="list">${res.T.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
+  if (res.S.length) html += `<h2 class="sec">Sanzioni (${res.S.length})</h2><div class="list">${res.S.slice(0, 25).map(d => `<a class="res" href="#/art/${d.u.n}/${d.id}"><div class="r1"><span class="tag ${d.e.kind}">${d.e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(d.e.ref || 'Art. ' + d.u.n)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
+  if (res.P.length) html += `<h2 class="sec">Nel testo (${res.P.length})</h2><div class="list">${res.P.slice(0, 120).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)} <span class="small">· ${esc(d.u.t.slice(0, 50))}</span></div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}${res.P.length > 120 ? '<div class="row small">Mostrati i primi 120: affina la ricerca.</div>' : ''}</div>`;
+  if (res.X.length) html += `<h2 class="sec">Interpelli, circolari e decreti citati (${res.X.length})</h2><div class="list">${res.X.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
+  return html;
+}
+
+/* ---------------- indice ---------------- */
+function vIndice(v) {
+  setTab('indice'); setHead('Articoli', 'D.Lgs. 81/2008 · 321 articoli');
+  let html = '', open = false, cur = null;
+  const sanc = n => { const m = SMAP[n]; if (!m) return ''; const ks = new Set(Object.values(m).flat().map(e => e.kind)); return [...ks].map(k => `<span class="dot ${k}"></span>`).join(''); };
+  for (const t of D.toc) {
+    if (t.lv === 'TITOLO') { if (open) html += '</details>'; html += `<details class="tit"><summary>${esc(t.t)}</summary>`; open = true; }
+    else if (t.lv === 'CAPO') html += `<div class="capo">${esc(t.t)}</div>`;
+    else if (t.lv === 'SEZIONE') html += `<div class="sez">${esc(t.t)}</div>`;
+    else if (t.a) { const u = ART[t.a]; if (u) html += `<a href="#/art/${u.n}"><span class="n">${u.n}</span>${esc(u.t)}${sanc(u.n)}</a>`; }
+  }
+  if (open) html += '</details>';
+  v.innerHTML = `<div class="hint"><span class="dot P"></span> sanzioni penali &nbsp; <span class="dot A"></span> sanzioni amministrative (riquadri presenti nell'articolo)</div>` + html;
+}
+function vAllegati(v) {
+  setTab('allegati'); setHead('Allegati', 'D.Lgs. 81/2008 · ' + D.alls.length + ' allegati');
+  v.innerHTML = `<div class="list">${D.alls.map(u => `<a href="#/all/${u.n}"><span class="n">${u.n}</span>${esc(u.t || '')}${u.b.some(b => b.k === 'img') ? ' <small>contiene figure</small>' : ''}</a>`).join('')}</div>`;
+}
+
+/* ---------------- unit view (article / annex) ---------------- */
+function renderBlocks(u) {
+  const ctx = {art: u.kind === 'a' ? u.n : null, all: u.kind === 'l' ? u.n : null, co: null};
+  let h = '<div class="txt">', inTxt = true;
+  const openTxt = () => { if (!inTxt) { h += '<div class="txt">'; inTxt = true; } };
+  const closeTxt = () => { if (inTxt) { h += '</div>'; inTxt = false; } };
+  const smap = u.kind === 'a' ? (SMAP[u.n] || {}) : {};
+  for (const b of u.b) {
+    if (b.k === 'p' || b.k === 'h') {
+      openTxt();
+      if (b.id && b.id[0] === 'c') ctx.co = commaOf(b.id);
+      const body = R(b.r, ctx);
+      let badges = '';
+      if (b.id && smap[b.id]) badges = `<div class="sbs">${smap[b.id].map(e => `<a class="sb ${e.kind}" href="#" data-goe="${e.u.n}|${e.bi}|${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)}${e.u.n !== u.n ? ' (art. ' + e.u.n + ')' : ''}</a>`).join('')}</div>`;
+      if (b.k === 'h') h += `<div class="par hh" ${b.id ? `id="${b.id}" data-id="${b.id}"` : ''}>${body}</div>`;
+      else h += `<div class="par lv${b.lv || 0}" ${b.id ? `id="${b.id}" data-id="${b.id}"` : ''} data-p="1">${body}${badges}</div>`;
+    } else if (b.k === 'tab') {
+      openTxt();
+      h += `<div class="tbw"><table class="t">${b.rows.map(r => `<tr>${r.map(c => c == null ? '' : `<td${c[1] ? ` class="hl-${c[1]}"` : ''}>${esc(c[0])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      if (D.meta.pg[b.pg]) h += `<div class="pgbtn"><a href="#/pg/${b.pg}">Tabella nella pagina originale (p. ${b.pg} del PDF) ›</a></div>`;
+    } else if (b.k === 'img') {
+      openTxt();
+      if (D.meta.pg[b.pg]) h += `<figure class="pg"><a href="#/pg/${b.pg}"><img loading="lazy" src="pg/${b.pg}.${D.meta.pg[b.pg]}" alt="Pagina ${b.pg}"></a><figcaption>Pagina originale ${b.pg} del PDF (figure) · tocca per ingrandire</figcaption></figure>`;
+    } else if (b.k === 'box') {
+      closeTxt();
+      h += `<section class="box ${b.kind}" id="b${b.bi}"><div class="bh"><span class="tag">${b.kind === 'P' ? 'Sanzioni penali' : 'Sanzioni amministrative'}</span>${esc(b.dest)}</div>`;
+      b.e.forEach((e, ei) => {
+        const lines = e.l.map((l, li) => { let x = R(l, ctx); if (li === 0 && e.ref) x = x.replace(esc(e.ref), `<span class="ref">${esc(e.ref)}</span>`); return `<div class="ln">${x}</div>`; }).join('');
+        h += `<div class="ent" id="e${b.bi}-${ei}">${lines}${calcLines(e)}</div>`;
+      });
+      h += '</section>';
+    } else if (b.k === 'aux') {
+      closeTxt();
+      if (!b.i.length) continue;
+      const lab = b.lab || 'Note';
+      const isR = /^Richiami/i.test(lab);
+      h += `<details class="aux"${isR ? '' : ''}><summary>${esc(lab)} (${isR ? 'collegamenti' : b.i.length})</summary><ul>${b.i.map(it => `<li>${isR ? richiami(it) : R(it, {art: null})}</li>`).join('')}</ul></details>`;
+    }
+  }
+  closeTxt();
+  return h;
+}
+function richiami(runs) {
+  // "- Art. 18, co. 1, lett. o) - Art. 28, co. 1 - ALL. XVII, punto 1, lett. b)"
+  const txt = rt(runs);
+  return txt.split(/\s+-\s+|^-\s*/).filter(s => s.trim()).map(s => {
+    const ctx = {art: null};
+    const hrf = resolveLink(s.replace(/^Art\./i, 'articolo').replace(/co\./, 'comma').replace(/lett\./, 'lettera'), ctx, false);
+    return hrf ? `<a class="lk" href="${hrf}">${esc(s.trim())}</a>` : esc(s.trim());
+  }).join(' · ');
+}
+function vArt(v, n, id) {
+  n = normN(n);
+  const u = ART[n];
+  if (!u) { v.innerHTML = '<div class="empty">Articolo non trovato</div>'; return; }
+  setTab('indice');
+  const h = '#/art/' + u.n;
+  setHead('Art. ' + u.n, u.t, {back: true, fav: {h, l: 'Art. ' + u.n, s: u.t}});
+  addRecent({h, l: 'Art. ' + u.n, s: u.t});
+  const all = (SMAP[u.n] || {})['*'] || [];
+  const i = ORDER.indexOf(u.n);
+  const prev = ORDER[i - 1], next = ORDER[i + 1];
+  v.innerHTML = `<div class="uhead"><div class="path">${esc((u.path || []).join(' › '))}</div><h1>Art. ${esc(u.n)} – ${esc(u.t)}</h1>
+    ${all.length ? `<div class="sbs">${all.map(e => `<a class="sb ${e.kind}" href="#" data-goe="${e.u.n}|${e.bi}|${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)}</a>`).join('')}</div>` : ''}
+    </div>${renderBlocks(u)}
+    <div class="navpn">${prev ? `<a href="#/art/${prev}"><small>‹ Precedente</small>Art. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/art/${next}" style="text-align:right"><small>Successivo ›</small>Art. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
+  wireUnit(v, u);
+  if (id) jump(id);
+}
+function vAll(v, n, id) {
+  const u = ALL[String(n).toUpperCase()];
+  if (!u) { v.innerHTML = '<div class="empty">Allegato non trovato</div>'; return; }
+  setTab('allegati');
+  const h = '#/all/' + u.n;
+  setHead('Allegato ' + u.n, u.t, {back: true, fav: {h, l: 'Allegato ' + u.n, s: u.t}});
+  addRecent({h, l: 'Allegato ' + u.n, s: u.t});
+  const i = AORDER.indexOf(u.n);
+  const prev = AORDER[i - 1], next = AORDER[i + 1];
+  v.innerHTML = `<div class="uhead"><div class="path">Allegati al D.Lgs. 81/2008</div><h1>Allegato ${esc(u.n)} – ${esc(u.t)}</h1></div>${renderBlocks(u)}
+    <div class="navpn">${prev ? `<a href="#/all/${prev}"><small>‹ Precedente</small>All. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/all/${next}" style="text-align:right"><small>Successivo ›</small>All. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
+  wireUnit(v, u);
+  if (id) jump(id);
+}
+function jump(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  setTimeout(() => {
+    const y = el.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({top: y, behavior: 'auto'});
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+  }, 30);
+}
+function wireUnit(v, u) {
+  v.onclick = ev => {
+    const fn = ev.target.closest('button[data-fn]');
+    if (fn) {
+      ev.preventDefault();
+      const note = (u.notes || {})[fn.dataset.fn];
+      sheet(`<b>Nota ${esc(fn.dataset.fn)}</b><div style="margin-top:8px;font-size:.9rem">${note ? R(note, {art: u.kind === 'a' ? u.n : null}) : 'Testo della nota non disponibile.'}</div>`);
+      return;
+    }
+    const sb = ev.target.closest('[data-goe]');
+    if (sb) {
+      ev.preventDefault();
+      const [an, bi, ei] = sb.dataset.goe.split('|');
+      if (an !== u.n || u.kind !== 'a') { location.hash = '#/art/' + an + '/e' + bi + '-' + ei; return; }
+      jump('e' + bi + '-' + ei);
+      return;
+    }
+    if (ev.target.closest('a')) return;
+    const p = ev.target.closest('.par[data-id]');
+    if (p) parSheet(u, p.dataset.id, p);
+  };
+}
+function parSheet(u, id, el) {
+  const ref = refString(u.kind, u.n, id);
+  const h = (u.kind === 'a' ? '#/art/' : '#/all/') + u.n + '/' + id;
+  const b = findBlock(u, id);
+  const txt = b ? rt(b.r) : '';
+  const es = u.kind === 'a' ? ((SMAP[u.n] || {})[id] || []) : [];
+  const pen = es.flatMap(e => e.am.a.filter(a => a.k === 'P'));
+  sheet(`<div class="small">${esc(u.kind === 'a' ? 'Art. ' + u.n + ' – ' + u.t : 'Allegato ' + u.n)}</div><div style="font-weight:700;margin:4px 0 6px">${esc(ref)}</div>
+    <div style="font-size:.88rem;max-height:30vh;overflow:auto;color:var(--tx2)">${esc(txt)}</div>
+    <div class="btns">
+      <button class="btn" id="s1">Copia riferimento</button>
+      <button class="btn sec" id="s2">Copia riferimento + testo</button>
+      <button class="btn sec" id="s3">${isFav(h) ? '★ Rimuovi dai preferiti' : '☆ Aggiungi ai preferiti'}</button>
+      ${pen.length ? `<a class="btn sec" href="#/calc?max=${pen[0].max}&ref=${encodeURIComponent(ref)}">Calcola termini e somma (758/94)</a>` : ''}
+    </div>`);
+  $('#s1').onclick = () => { copy(ref); closeSheet(); };
+  $('#s2').onclick = () => { copy(ref + ': «' + txt + '»'); closeSheet(); };
+  $('#s3').onclick = () => { toggleFav({h, l: ref.replace(', D.Lgs. 81/2008', ''), s: txt.slice(0, 90)}); closeSheet(); };
+}
+function vPg(v, pn) {
+  setTab(''); setHead('Pagina ' + pn, 'Pagina originale del PDF · usa due dita per ingrandire', {back: true});
+  const ext = D.meta.pg[pn];
+  v.innerHTML = ext ? `<figure class="pg" style="margin:0 -8px"><img src="pg/${pn}.${ext}" alt="Pagina ${pn}"></figure>` : '<div class="empty">Immagine non disponibile</div>';
+}
+
+/* ---------------- sanzioni ---------------- */
+function vSanz(v, q) {
+  setTab('sanzioni'); setHead('Sanzioni', SANZ.length + ' voci nei riquadri del testo');
+  const st = {k: q.get('k') || '', d: q.get('d') || '', t: q.get('t') || ''};
+  const draw = () => {
+    history.replaceState(null, '', '#/sanzioni?' + new URLSearchParams(st).toString());
+    const tn = norm(st.t).trim().split(/\s+/).filter(Boolean);
+    const list = SANZ.filter(e => (!st.k || e.kind === st.k) && (!st.d || e.tags.includes(st.d)) && (!tn.length || tn.every(t => norm(e.raw + ' ' + e.dest + ' ' + e.u.t).includes(t))));
+    $('#sl').innerHTML = list.length ? list.slice(0, 300).map(e => `<a class="res" href="#/art/${e.u.n}/e${e.bi}-${e.ei}"><div class="r1"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(e.ref || 'Art. ' + e.u.n)}</div><div class="small">${esc(e.dest.replace(/^Sanzioni (per|a carico de[il]{0,2})\s*/i, ''))} · Art. ${e.u.n} – ${esc(e.u.t.slice(0, 60))}</div><div class="r2">${badgeSummary(e)}</div></a>`).join('') : '<div class="empty">Nessuna voce</div>';
+    $('#sc').textContent = list.length + ' voci';
+    v.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === st.k));
+    v.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === st.d));
+  };
+  v.innerHTML = `
+    <div class="srch"><input id="st" type="search" placeholder="Filtra (es. ponteggi, formazione, art. 96)" value="${esc(st.t)}"></div>
+    <div class="filters"><button class="chipb" data-k="">Tutte</button><button class="chipb" data-k="P">Penali</button><button class="chipb" data-k="A">Amministrative</button></div>
+    <div class="filters"><button class="chipb" data-d="">Tutti i destinatari</button>${DESTS.map(d => `<button class="chipb" data-d="${d[0]}">${d[1]}</button>`).join('')}<button class="chipb" data-d="alt">Altri</button></div>
+    <div class="hint" id="sc"></div><div class="list" id="sl"></div>
+    <div class="small">Importi come riportati nei riquadri dell'edizione (rivalutati ex art. 306, c. 4-bis). Verificare sempre il testo dell'articolo sanzionatorio richiamato tra parentesi quadre.</div>`;
+  v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.k = b.dataset.k; draw(); });
+  v.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { st.d = b.dataset.d; draw(); });
+  $('#st').addEventListener('input', e => { st.t = e.target.value; clearTimeout(draw.h); draw.h = setTimeout(draw, 200); });
+  draw();
+}
+
+/* ---------------- strumenti ---------------- */
+function vTools(v) {
+  setTab('strumenti'); setHead('Strumenti', '');
+  v.innerHTML = `<div class="list">
+    <a href="#/sosp"><b>⛔ Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></a>
+    <a href="#/calc"><b>📅 Termini e somma 758/94</b><small>Scadenza prescrizione, verifica, ammissione al pagamento, comunicazioni al PM</small></a>
+    <a href="#/pref"><b>★ Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></a>
+    <a href="#/info"><b>ⓘ Impostazioni, legenda e fonti</b><small>Dimensione testo, tema, uso offline, aggiornamenti</small></a></div>`;
+}
+function vPref(v) {
+  setTab('strumenti'); setHead('Preferiti', '', {back: true});
+  const f = LS.get('fav', []), r = LS.get('rec', []);
+  v.innerHTML = `<h2 class="sec">Preferiti</h2>${f.length ? `<div class="list">${f.map(x => `<a href="${x.h}">${esc(x.l)}<small>${esc(x.s || '')}</small></a>`).join('')}</div>` : '<div class="empty">Nessun preferito. Tocca ☆ in alto in un articolo, oppure tocca un comma e scegli "Aggiungi ai preferiti".</div>'}
+    <h2 class="sec">Recenti</h2>${r.length ? `<div class="list">${r.map(x => `<a href="${x.h}">${esc(x.l)}<small>${esc(x.s || '')}</small></a>`).join('')}</div><button class="chipb" id="clr">Svuota recenti</button>` : '<div class="empty">Nessuna consultazione recente</div>'}`;
+  const c = $('#clr'); if (c) c.onclick = () => { LS.set('rec', []); vPref(v); };
+}
+
+/* ---------------- sospensione ---------------- */
+function vSosp(v) {
+  setTab('strumenti'); setHead('Sospensione', 'Art. 14 D.Lgs. 81/2008 · Allegato I', {back: true});
+  const a1 = ALL['I']; const tab = a1 && a1.b.find(b => b.k === 'tab');
+  const rows = tab ? tab.rows.filter(r => r[0] && /^\d/.test(r[0][0])).map(r => {
+    const imp = r[2] ? r[2][0] : '';
+    const m = imp.match(/([\d.]+)\s*€/);
+    return {n: r[0][0], t: r[1] ? r[1][0] : '', imp, val: m ? +m[1].replace(/\./g, '') : 0, pl: /ciascun lavoratore/i.test(imp)};
+  }) : [];
+  const a14 = ART['14'];
+  const c9d = a14 && findBlock(a14, 'c9-d');
+  v.innerHTML = `
+  <div class="card"><b>Lavoro irregolare</b> <span class="small">(<a href="#/art/14/c1">art. 14, c. 1</a>, <a href="#/art/14/c4">c. 4</a>, <a href="#/art/14/c9-d">c. 9 lett. d)</a>)</span>
+    <div class="grid2"><div><label class="fl">Lavoratori presenti all'accesso</label><input type="number" inputmode="numeric" id="lp" min="0"></div>
+    <div><label class="fl">di cui irregolari</label><input type="number" inputmode="numeric" id="li" min="0"></div></div>
+    <div id="lo"></div></div>
+  <div class="card"><b>Violazioni in materia di salute e sicurezza</b> <span class="small">(<a href="#/all/I">Allegato I</a>, <a href="#/art/14/c9-e">art. 14, c. 9 lett. e)</a>)</span>
+    <div id="al">${rows.map((r, i) => `<label class="sel"><input type="checkbox" data-i="${i}"><span style="flex:1"><b>${esc(r.n)}.</b> ${esc(r.t)}<br><span class="small">${esc(r.imp)}</span></span>${r.pl ? `<input class="q" type="number" inputmode="numeric" min="1" placeholder="n. lav." data-q="${i}">` : ''}</label>`).join('')}</div></div>
+  <div class="card"><label class="sel" style="border:0;padding:0"><input type="checkbox" id="rec"><span>L'impresa è stata destinataria di un provvedimento di sospensione nei <b>5 anni precedenti</b> → somme raddoppiate (<a href="#/art/14/c10">art. 14, c. 10</a>)</span></label></div>
+  <div class="card"><b>Somme aggiuntive per la revoca</b><div class="out" id="tot"></div>
+    <div class="small" style="margin-top:8px">Revoca su istanza con pagamento del 20% e residuo maggiorato del 5% entro 6 mesi: <a href="#/art/14/c11">art. 14, c. 11</a>. Condizioni della revoca: <a href="#/art/14/c9">c. 9</a>. Inottemperanza: <a href="#/art/14/c15">c. 15</a>.</div></div>
+  ${c9d ? `<div class="small">Testo c. 9 lett. d): «${esc(rt(c9d.r).replace(/^d\)\s*/, ''))}»</div>` : ''}`;
+  const calc = () => {
+    const lp = +$('#lp').value || 0, li = +$('#li').value || 0;
+    let lo = '', snero = 0;
+    if (lp > 0 && li > 0) {
+      const pc = li / lp * 100;
+      const ok = pc >= 10;
+      lo = `<div class="${ok ? 'warn' : 'oki'}">${li} su ${lp} = <b>${pc.toLocaleString('it-IT', {maximumFractionDigits: 1})}%</b> → ${ok ? 'soglia del 10% raggiunta' : 'sotto la soglia del 10%'}</div>`;
+      if (lp === 1 && li === 1) lo += `<div class="warn">Unico lavoratore occupato dall'impresa: per il lavoro irregolare il provvedimento non trova applicazione (c. 4).</div>`;
+      if (ok && !(lp === 1)) snero = li > 5 ? 5000 : 2500;
+      if (ok) lo += `<div class="small">Somma aggiuntiva lavoro irregolare: ${li > 5 ? 'più di cinque' : 'fino a cinque'} lavoratori irregolari → ${eur(li > 5 ? 5000 : 2500)}</div>`;
+    }
+    $('#lo').innerHTML = lo;
+    let sss = 0; const det = [];
+    v.querySelectorAll('#al input[type=checkbox]').forEach(cb => {
+      if (!cb.checked) return;
+      const r = rows[+cb.dataset.i];
+      let n = 1;
+      if (r.pl) { const q = v.querySelector(`[data-q="${cb.dataset.i}"]`); n = Math.max(1, +q.value || 1); }
+      sss += r.val * n; det.push(`<div class="row"><span>All. I n. ${esc(r.n)}${r.pl ? ' × ' + n : ''}</span><b>${eur(r.val * n)}</b></div>`);
+    });
+    const k = $('#rec').checked ? 2 : 1;
+    const tot = (snero + sss) * k;
+    $('#tot').innerHTML = (snero ? `<div class="row"><span>Lavoro irregolare</span><b>${eur(snero)}</b></div>` : '') + det.join('') +
+      (k === 2 ? `<div class="row"><span>Raddoppio (recidiva quinquennale)</span><b>× 2</b></div>` : '') +
+      `<div class="row"><span><b>Totale somma aggiuntiva</b></span><b>${eur(tot)}</b></div>` +
+      (tot ? `<div class="row"><span>Istanza c. 11: subito il 20%</span><b>${eur(r2(tot * .2))}</b></div><div class="row"><span>Residuo + 5% entro 6 mesi</span><b>${eur(r2(tot * .8 * 1.05))}</b></div>` : '');
+  };
+  v.oninput = calc; v.onchange = calc;
+  calc();
+}
+
+/* ---------------- calcolatore 758/94 ---------------- */
+function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function addMonths(d, n) { const x = new Date(d.getTime()); const day = x.getDate(); x.setMonth(x.getMonth() + n); if (x.getDate() < day) x.setDate(0); return x; }
+const fmtD = d => d.toLocaleDateString('it-IT', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function parseD(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+function vCalc(v, q) {
+  setTab('strumenti'); setHead('Termini 758/94', 'Prescrizione, verifica, pagamento, PM', {back: true});
+  const st = LS.get('calc', {}); const today = iso(new Date());
+  v.innerHTML = `
+  <div class="card">
+    <div class="filters" style="margin:0;padding:0 0 6px"><button class="chipb" data-c="ord">Condotta ordinaria</button><button class="chipb" data-c="esa">Condotta esaurita</button></div>
+    <label class="fl">Data del verbale di prescrizione (notifica)</label><input type="date" id="dv" value="${st.dv || today}">
+    <div id="ordf"><div class="grid2"><div><label class="fl">Giorni concessi</label><input type="number" inputmode="numeric" id="gg" min="1" value="${st.gg || ''}" placeholder="es. 30"></div>
+    <div><label class="fl">Proroga (giorni)</label><input type="number" inputmode="numeric" id="pr" min="0" value="${st.pr || ''}" placeholder="0"></div></div>
+    <label class="fl">Data verifica / verbale di adempimento (se già effettuata)</label><input type="date" id="dav" value="${st.dav || ''}"></div>
+    <label class="fl">Massimo dell'ammenda (€)</label><input type="number" inputmode="decimal" step="0.01" id="mx" value="${q.get('max') || st.mx || ''}" placeholder="es. 6834.44">
+    ${q.get('ref') ? `<div class="small" style="margin-top:4px">Violazione: ${esc(q.get('ref'))}</div>` : ''}
+    <div class="out" id="co"></div>
+  </div>
+  <div class="small">Riferimenti: artt. 20 e 21 D.Lgs. 19 dicembre 1994, n. 758 (termine non superiore al tempo tecnicamente necessario, prorogabile; verifica entro 60 gg dalla scadenza; ammissione al pagamento di ¼ del massimo entro 30 gg; comunicazione al PM entro 120 gg dalla scadenza, o entro 90 gg in caso di inadempimento). Condotta esaurita: Nota INL prot. 119 del 29/05/2020. Rateizzazione della somma esclusa: Nota INL prot. 2010 del 18/09/2026 (citate nell'edizione). Il testo del D.Lgs. 758/94 non è incluso nell'app: verificare sulla fonte ufficiale.</div>`;
+  let mode = st.mode || 'ord';
+  const calc = () => {
+    const dv = parseD($('#dv').value), gg = +$('#gg').value || 0, pr = +$('#pr').value || 0, dav = parseD($('#dav').value), mx = +$('#mx').value || 0;
+    LS.set('calc', {dv: $('#dv').value, gg: $('#gg').value, pr: $('#pr').value, dav: $('#dav').value, mx: $('#mx').value, mode});
+    v.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === mode));
+    $('#ordf').style.display = mode === 'ord' ? '' : 'none';
+    let o = '';
+    const row = (a, b, cls = '') => `<div class="row ${cls}"><span>${a}</span><b>${b}</b></div>`;
+    if (mx) o += row('Somma da pagare (¼ di ' + eur(mx) + ')', eur(r2(mx / 4)));
+    if (!dv) { $('#co').innerHTML = o || '<span class="small">Inserisci la data del verbale.</span>'; return; }
+    if (mode === 'esa') {
+      o += row('Ammissione al pagamento', fmtD(dv) + ' (contestuale)');
+      o += row('Pagamento entro (30 gg)', fmtD(addDays(dv, 30)));
+    } else if (gg) {
+      const sc = addDays(dv, gg), scp = addDays(dv, gg + pr);
+      o += row('Scadenza termine prescritto', fmtD(sc));
+      if (pr) o += row('Scadenza dopo proroga', fmtD(scp));
+      if (addDays(dv, gg + pr) > addMonths(dv, 6)) o += `<div class="warn">Il termine supera i 6 mesi dalla prescrizione: verificare i presupposti della proroga (art. 20, c. 1, D.Lgs. 758/94).</div>`;
+      o += row('Verifica adempimento entro (60 gg)', fmtD(addDays(scp, 60)));
+      if (dav) { o += row('Pagamento entro (30 gg dall\'ammissione del ' + dav.toLocaleDateString('it-IT') + ')', fmtD(addDays(dav, 30))); }
+      o += row('Comunicazione al PM entro (120 gg)', fmtD(addDays(scp, 120)));
+      o += row('Se inadempiente: comunicazione a PM e contravventore entro (90 gg)', fmtD(addDays(scp, 90)));
+    } else o += '<span class="small">Inserisci i giorni concessi.</span>';
+    $('#co').innerHTML = o;
+  };
+  v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { mode = b.dataset.c; calc(); });
+  v.oninput = calc;
+  calc();
+}
+
+/* ---------------- info / settings ---------------- */
+function vInfo(v) {
+  setTab('strumenti'); setHead('Impostazioni e fonti', 'Versione app ' + APPV, {back: true});
+  const s = LS.get('set', {fs: 100, th: 'auto'});
+  v.innerHTML = `
+  <div class="card"><b>Dimensione del testo</b><div class="filters" style="margin:8px 0 0;padding:0">${[90, 100, 115, 130, 145].map(x => `<button class="chipb ${s.fs === x ? 'on' : ''}" data-fs="${x}">${x}%</button>`).join('')}</div>
+  <b style="display:block;margin-top:12px">Tema</b><div class="filters" style="margin:8px 0 0;padding:0">${[['auto', 'Automatico'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(x => `<button class="chipb ${s.th === x[0] ? 'on' : ''}" data-th="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+  <div class="card"><b>Legenda dei colori</b> <span class="small">(dall'edizione)</span><div class="legend" style="margin-top:8px">
+    <div><span class="sw hl-p"></span>Arresto o ammenda (pena alternativa)</div>
+    <div><span class="sw hl-m"></span>Sola ammenda</div>
+    <div><span class="sw hl-y"></span>Sanzione amministrativa pecuniaria</div></div>
+    <div class="small" style="margin-top:8px">Negli allegati sono colorate solo le disposizioni sanzionate penalmente quando le altre dello stesso allegato sono amministrative; alcuni allegati non sono colorati: fanno fede i riquadri sanzioni e l'articolo sanzionatorio richiamato. Tocca un comma per copiarne il riferimento.</div></div>
+  <div class="card"><b>Uso offline</b><div id="off" class="small" style="margin-top:6px">Verifica in corso…</div><div class="btns"><button class="btn sec" id="upc">Cerca aggiornamenti</button></div></div>
+  <div class="card"><b>Fonte</b><div class="small" style="margin-top:6px">
+    Testo: <b>${esc(D.meta.src)}</b>, a cura di ${esc(D.meta.auth)} (<a href="${esc(D.meta.url)}" target="_blank" rel="noopener">8108amatodifiore.it</a>), licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Il testo non riveste carattere di ufficialità: fanno fede la Gazzetta Ufficiale e <a href="https://www.normattiva.it" target="_blank" rel="noopener">Normattiva</a>.<br><br>
+    App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.</div></div>`;
+  v.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { s.fs = +b.dataset.fs; LS.set('set', s); applySettings(); vInfo(v); });
+  v.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { s.th = b.dataset.th; LS.set('set', s); applySettings(); vInfo(v); });
+  offlineStatus();
+  $('#upc').onclick = async () => { if (!('serviceWorker' in navigator)) return toast('Non supportato'); const r = await navigator.serviceWorker.getRegistration(); if (r) { await r.update(); toast(r.installing || r.waiting ? 'Aggiornamento trovato' : 'Nessun aggiornamento'); } };
+}
+async function offlineStatus() {
+  const el = $('#off'); if (!el) return;
+  try {
+    if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
+    const keys = await caches.keys(); let n = 0;
+    for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
+    const need = 7 + Object.keys(D.meta.pg).length;
+    el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
+  } catch (e) { el.textContent = 'Stato non disponibile.'; }
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  try {
+    const r = await fetch('data.json');
+    D = await r.json();
+    prep();
+    route();
+  } catch (e) {
+    $('#view').innerHTML = '<div class="empty">Impossibile caricare i dati. Apri l\'app una volta con la connessione attiva.</div>';
+  }
+}
+boot();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const show = w => { $('#upd').classList.add('on'); $('#updb').onclick = () => w.postMessage('skip'); };
+    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
+    });
+  });
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+}
+</script>
+</body>
+</html>
