@@ -1,6 +1,6 @@
 # Testo Unico Sulla Sicurezza Sul Lavoro
 
-App web installabile (PWA) per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I) e termini della procedura ex D.Lgs. 758/1994.
+App web installabile (PWA) per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I), termini della procedura ex D.Lgs. 758/1994, formazione secondo l'Accordo Stato-Regioni 17/04/2025 e consultazione dei codici ATECO 2025/2007 con classe di rischio.
 
 Non usa App Store, server o account: è una pagina statica. Una volta installata funziona senza rete.
 
@@ -37,3 +37,5 @@ Testo: *D.lgs. 81/08 – Testo coordinato, Rev. ottobre 2026*, a cura di G. Amat
 Il testo non ha carattere di ufficialità: fanno fede la Gazzetta Ufficiale e Normattiva. L'app è uno strumento personale di consultazione, non ufficiale e non riconducibile all'Ispettorato Nazionale del Lavoro. Il contenuto è estratto automaticamente dal PDF: tabelle, figure e note vanno verificate sulla pagina originale quando servono a un atto. I calcoli delle somme sono un ausilio e vanno verificati.
 
 Icone: [Icons8](https://icons8.com), licenza gratuita con obbligo di attribuzione.
+
+Dati ATECO: ISTAT, struttura e note esplicative ATECO 2025, tavola di raccordo ATECO 2025-2022 e tabella operativa (aggiornamento 2026), licenza CC BY 4.0. Accordo Stato-Regioni rep. 59/CSR del 17/04/2025 (G.U. n. 119 del 24/05/2025): pagine in `asr/`, sintesi in `formazione.json` generata da `tools/formazione_src.py`.

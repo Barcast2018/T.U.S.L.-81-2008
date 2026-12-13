@@ -182,7 +182,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.1.1';
+const APPV = '1.2.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -453,7 +453,7 @@ function route() {
   const p = path.split('/').filter(Boolean).map(decodeURIComponent);
   const q = new URLSearchParams(qs || '');
   const v = $('#view');
-  v.onclick = null; v.oninput = null; v.onchange = null;
+  v.onclick = null; v.oninput = null; v.onchange = null; RT++;
   v.scrollTop = 0;
   try {
     if (!p.length) return vHome(v, q);
@@ -469,6 +469,9 @@ function route() {
       case 'pref': return vPref(v);
       case 'info': return vInfo(v);
       case 'pg': return vPg(v, p[1]);
+      case 'formazione': return p[1] ? vFormCard(v, p[1]) : vForm(v, q);
+      case 'asr': return vAsr(v, p[1]);
+      case 'ateco': return vAteco(v, q);
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
   v.innerHTML = '<div class="empty">Pagina non trovata</div>';
@@ -521,6 +524,8 @@ function homeHTML() {
     <a class="tile" href="#/sanzioni"><img class="i" src="img/sanzioni.png" alt=""><span><b>Sanzioni</b><small>Per destinatario e tipo</small></span></a>
     <a class="tile" href="#/sosp"><img class="i" src="img/sospensione.png" alt=""><span><b>Sospensione</b><small>Art. 14 e Allegato I</small></span></a>
     <a class="tile" href="#/calc"><img class="i" src="img/termini.png" alt=""><span><b>Termini 758/94</b><small>Scadenze e somma</small></span></a>
+    <a class="tile" href="#/formazione"><img class="i" src="img/formazione.png" alt=""><span><b>Formazione</b><small>Accordo Stato-Regioni 2025</small></span></a>
+    <a class="tile" href="#/ateco"><img class="i" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>2025 e 2007, classe di rischio</small></span></a>
     <a class="tile" href="#/pref"><img class="i" src="img/preferiti.png" alt=""><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
   </div>
   ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
@@ -555,6 +560,8 @@ function snippet(raw, alts) {
   return (a > 0 ? '…' : '') + esc(raw.slice(a, pos)) + '<mark>' + esc(raw.slice(pos, pos + len)) + '</mark>' + esc(raw.slice(pos + len, b)) + (b < raw.length ? '…' : '');
 }
 function searchHTML(q) {
+  const am = q.trim().match(/^ateco\s+(.+)$/i);
+  if (am) return `<a class="direct" href="#/ateco?c=${encodeURIComponent(am[1])}">→ Cerca “${esc(am[1])}” nei codici ATECO<small>ATECO 2025 · ISTAT</small></a>`;
   const direct = parseRefQuery(q);
   let html = direct ? `<a class="direct" href="${direct.h}">→ ${esc(direct.l)}<small>${esc(direct.s)}</small></a>` : '';
   let qn = norm(q).trim();
@@ -770,6 +777,8 @@ function vTools(v) {
   v.innerHTML = `<div class="list">
     <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/calc"><img class="lic" src="img/termini.png" alt=""><span><b>Termini e somma 758/94</b><small>Scadenza prescrizione, verifica, ammissione al pagamento, comunicazioni al PM</small></span></a>
+    <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
+    <a class="wi" href="#/ateco"><img class="lic" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
     <a class="wi" href="#/pref"><img class="lic" src="img/preferiti.png" alt=""><span><b>Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></span></a>
     <a class="wi" href="#/info"><img class="lic" src="img/impostazioni.png" alt=""><span><b>Impostazioni, legenda e fonti</b><small>Dimensione testo, tema, uso offline, aggiornamenti</small></span></a></div>`;
 }
@@ -900,7 +909,7 @@ function vInfo(v) {
   <div class="card"><b>Uso offline</b><div id="off" class="small" style="margin-top:6px">Verifica in corso…</div><div class="btns"><button class="btn sec" id="upc">Cerca aggiornamenti</button></div></div>
   <div class="card"><b>Fonte</b><div class="small" style="margin-top:6px">
     Testo: <b>${esc(D.meta.src)}</b>, a cura di ${esc(D.meta.auth)} (<a href="${esc(D.meta.url)}" target="_blank" rel="noopener">8108amatodifiore.it</a>), licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Il testo non riveste carattere di ufficialità: fanno fede la Gazzetta Ufficiale e <a href="https://www.normattiva.it" target="_blank" rel="noopener">Normattiva</a>.<br><br>
-    App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione).</div></div>`;
+    App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Dati ATECO: ISTAT (CC BY 4.0). Accordo Stato-Regioni 17/04/2025: testo pubblicato in G.U. n. 119 del 24/05/2025.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione).</div></div>`;
   v.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { s.fs = +b.dataset.fs; LS.set('set', s); applySettings(); vInfo(v); });
   v.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { s.th = b.dataset.th; LS.set('set', s); applySettings(); vInfo(v); });
   offlineStatus();
@@ -912,9 +921,212 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 7 + 12 + Object.keys(D.meta.pg).length;
+    const need = 9 + 14 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
+}
+
+/* ---------------- lazy data (formazione, ateco) ---------------- */
+const LAZY = {};
+function lazy(name) { if (!LAZY[name]) LAZY[name] = fetch(name + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(e => { delete LAZY[name]; throw e; }); return LAZY[name]; }
+let RT = 0;
+const fmtIt = d => d.toLocaleDateString('it-IT', {day: '2-digit', month: '2-digit', year: 'numeric'});
+function addYears(d, n) { const x = new Date(d.getTime()); const m = x.getMonth(); x.setFullYear(x.getFullYear() + n); if (x.getMonth() !== m) x.setDate(0); return x; }
+const loading = v => { v.innerHTML = '<div class="load">Caricamento…</div>'; };
+
+/* ---------------- FORMAZIONE ---------------- */
+async function vForm(v, q) {
+  const tk = ++RT; setTab('strumenti'); setHead('Formazione', 'Accordo Stato-Regioni 17/04/2025', {back: true}); loading(v);
+  let F; try { F = await lazy('formazione'); } catch (e) { v.innerHTML = '<div class="empty">Dati non disponibili offline: apri una volta l’app con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const groups = {}; F.cards.forEach(c => (groups[c.gruppo] = groups[c.gruppo] || []).push(c));
+  const qq = q.get('q') || '';
+  v.innerHTML = `
+  <div class="card"><b>${esc(F.meta.titolo)}</b><div class="small" style="margin-top:4px">${esc(F.meta.gu)} · in vigore dal ${fmtIt(parseD(F.meta.vigore))}. ${esc(F.meta.note)}</div></div>
+  ${Object.entries(groups).map(([g, cs]) => `<h2 class="sec">${esc(g)}</h2><div class="list">${cs.map(c => `<a href="#/formazione/${c.id}"><b>${esc(c.nome)}</b><small>${esc(c.totale.split('.')[0])}${c.agg ? ' · aggiornamento ' + esc(c.agg.ore) + (c.agg.anni ? ' ogni ' + (c.agg.anni === 1 ? 'anno' : c.agg.anni + ' anni') : '') : ''}</small></a>`).join('')}</div>`).join('')}
+  <h2 class="sec">Calcola la scadenza</h2>
+  <div class="card"><label class="fl">Figura</label><select id="sf">${F.cards.filter(c => c.agg && c.agg.anni).map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
+    <label class="fl">Data di fine corso (o ultimo aggiornamento) riportata nell’attestato</label><input type="date" id="sd">
+    <div class="out" id="so"><span class="small">Inserisci la data.</span></div></div>
+  <h2 class="sec">Regole generali</h2><div class="card"><ul style="margin:0;padding-left:18px">${F.meta.generali.map(g => `<li style="margin:4px 0">${esc(g)}</li>`).join('')}</ul></div>
+  <h2 class="sec">Cerca nel testo dell’Accordo</h2>
+  <div class="srch"><input id="fq" type="search" placeholder="Es. e-learning, carrelli, crediti" value="${esc(qq)}"></div><div id="fr"></div>
+  <div class="list"><a href="#/asr/1">Sfoglia l’Accordo pagina per pagina (136 pagine)</a></div>`;
+  const calc = () => {
+    const c = F.cards.find(x => x.id === $('#sf').value), d = parseD($('#sd').value), o = $('#so');
+    if (!c || !d) { o.innerHTML = '<span class="small">Inserisci la data.</span>'; return; }
+    const sc = addYears(d, c.agg.anni), now = new Date(), days = Math.round((sc - now) / 864e5);
+    let h = `<div class="row"><span>Prossimo aggiornamento (${esc(c.agg.ore)})</span><b>${fmtIt(sc)}</b></div>`;
+    h += `<div class="${days < 0 ? 'warn' : days <= 90 ? 'warn' : 'oki'}">${days < 0 ? 'Scaduto da ' + (-days) + ' giorni' : days <= 90 ? 'In scadenza tra ' + days + ' giorni' : 'In regola: mancano ' + days + ' giorni'}</div>`;
+    if (c.id === 'preposti' && d < parseD('2023-05-24')) h += `<div class="warn">Corso o aggiornamento con più di 2 anni al 24/05/2025: l’aggiornamento andava fatto entro il 24/05/2026 (Parte VII, punto 2).</div>`;
+    h += `<div class="small" style="margin-top:6px">Decorrenza: ${esc(c.agg.decorre)} (${esc(c.agg.rif)}).</div>`;
+    o.innerHTML = h;
+  };
+  const search = () => {
+    const val = norm($('#fq').value).trim(); const r = $('#fr');
+    if (val.length < 3) { r.innerHTML = ''; return; }
+    const ts = val.split(/\s+/);
+    const hits = Object.entries(F.pages).filter(([p, t]) => { const n = norm(t); return ts.every(x => n.includes(x)); });
+    r.innerHTML = hits.length ? `<div class="list">${hits.slice(0, 40).map(([p, t]) => `<a class="res" href="#/asr/${p}"><div class="r1">Pagina ${p}</div><div class="r2">${snippet(t, ts)}</div></a>`).join('')}</div>` : '<div class="empty">Nessun risultato</div>';
+  };
+  v.oninput = e => { if (e.target.id === 'fq') { clearTimeout(search.h); search.h = setTimeout(search, 200); } else calc(); };
+  v.onchange = calc;
+  if (qq) search();
+}
+function modTable(rows) {
+  return `<div class="tbw"><table class="t"><tr><td>Corso</td><td>Presenza</td><td>Videoconf. sincrona</td><td>E-learning</td></tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${i && /^Non/.test(c) ? ' style="color:var(--pen)"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+async function vFormCard(v, id) {
+  const tk = ++RT; setTab('strumenti'); loading(v);
+  let F; try { F = await lazy('formazione'); } catch (e) { v.innerHTML = '<div class="empty">Dati non disponibili offline.</div>'; return; }
+  if (tk !== RT) return;
+  const c = F.cards.find(x => x.id === id); if (!c) { v.innerHTML = '<div class="empty">Scheda non trovata</div>'; return; }
+  const h = '#/formazione/' + id;
+  setHead(c.nome, c.rif, {back: true, fav: {h, l: 'Formazione: ' + c.nome, s: c.rif}});
+  addRecent({h, l: 'Formazione: ' + c.nome, s: c.rif});
+  const pg = c.pagine && c.pagine.length ? c.pagine : null;
+  let html = `<div class="uhead"><div class="path">${esc(c.gruppo)}</div><h1>${esc(c.nome)}</h1></div>
+  <div class="card"><b>Chi</b><div style="margin-top:4px">${esc(c.chi)}</div></div>`;
+  if (c.attr) {
+    html += `<h2 class="sec">Attrezzature e durate (moduli in ore)</h2>` + c.attr.map(a => `<div class="card"><b>${esc(a[0])}</b> <span class="small">punto ${esc(a[1])} · <a href="#/asr/${a[2][0]}">pagine ${a[2][0]}–${a[2][1]}</a></span>
+      <div class="tbw"><table class="t">${a[3].map(m => `<tr><td>${esc(m[0])}</td><td style="white-space:nowrap">${esc(m[1])} ore</td></tr>`).join('')}</table></div><div class="small"><b>Totale:</b> ${esc(a[4])}</div></div>`).join('');
+  } else {
+    html += `<h2 class="sec">Durata e moduli</h2><div class="card"><div class="tbw"><table class="t">${c.moduli.map(m => `<tr><td>${esc(m[0])}</td>${c.moduli.some(x => x[1]) ? `<td style="white-space:nowrap">${esc(m[1] || '')}</td>` : ''}${c.moduli.some(x => x[2]) ? `<td>${esc(m[2] || '')}</td>` : ''}</tr>`).join('')}</table></div>`;
+  }
+  if (!c.attr) html += `<div style="margin-top:6px"><b>${esc(c.totale)}</b></div></div>`; else html += `<div class="card small">${esc(c.totale)}</div>`;
+  html += `<h2 class="sec">Aggiornamento</h2><div class="card"><div class="out" style="margin-top:0"><div class="row"><span>Periodicità</span><b>${c.agg.anni === 1 ? 'annuale' : c.agg.anni + ' anni'}</b></div><div class="row"><span>Durata minima</span><b>${esc(c.agg.ore)}</b></div><div class="row"><span>Decorrenza</span><b>${esc(c.agg.decorre)}</b></div></div>${c.agg.note ? `<div class="small" style="margin-top:6px">${esc(c.agg.note)}</div>` : ''}<div class="small">${esc(c.agg.rif)}</div></div>`;
+  if (c.mod_form) html += `<h2 class="sec">Modalità di erogazione (Parte IV, punto 3.5)</h2><div class="card">${modTable(c.mod_form)}${modTable(c.mod_agg).replace('<td>Corso</td>', '<td>Aggiorn.</td>')}${c.note_mod ? `<div class="small">${esc(c.note_mod)}</div>` : ''}</div>`;
+  if (c.note && c.note.length) html += `<h2 class="sec">Da sapere</h2><div class="card"><ul style="margin:0;padding-left:18px">${c.note.map(n => `<li style="margin:4px 0">${esc(n)}</li>`).join('')}</ul></div>`;
+  if (c.transitorio && c.transitorio.length) html += `<h2 class="sec">Formazione pregressa e regime transitorio</h2><div class="card"><ul style="margin:0;padding-left:18px">${c.transitorio.map(n => `<li style="margin:4px 0">${esc(n)}</li>`).join('')}</ul></div>`;
+  const links = [];
+  if (pg) links.push(`<a href="#/asr/${pg[0]}">Testo dell’Accordo: pagine ${pg[0]}–${pg[1]}</a>`);
+  if (c.link) links.push(`<a href="${c.link}">Apri il riferimento nel D.Lgs. 81/2008</a>`);
+  (c.sanz || []).forEach(n => { if (ART[n]) links.push(`<a href="#/art/${n}">Art. ${n} – ${esc(ART[n].t)}</a>`); });
+  if (links.length) html += `<h2 class="sec">Collegamenti</h2><div class="list">${links.join('')}</div>`;
+  v.innerHTML = html;
+}
+async function vAsr(v, pn) {
+  pn = Math.max(1, Math.min(136, +pn || 1));
+  setTab('strumenti'); setHead('Accordo 17/04/2025', 'Pagina ' + pn + ' di 136 · due dita per ingrandire', {back: true});
+  v.innerHTML = `<div class="navpn" style="margin-top:0">${pn > 1 ? `<a href="#/asr/${pn - 1}"><small>‹</small>Pag. ${pn - 1}</a>` : '<span style="flex:1"></span>'}<a href="#/formazione" style="text-align:center"><small>Indice</small>Formazione</a>${pn < 136 ? `<a href="#/asr/${pn + 1}" style="text-align:right"><small>›</small>Pag. ${pn + 1}</a>` : '<span style="flex:1"></span>'}</div>
+  <figure class="pg" style="margin:0 -8px"><img src="asr/${pn}.png" alt="Pagina ${pn}"></figure>`;
+}
+
+/* ---------------- ATECO ---------------- */
+const RISK = {};
+[45, 46, 47, 55, 56, 64, 65, 66, 68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82, 58, 59, 60, 61, 62, 63, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99].forEach(d => RISK[d] = 'basso');
+[1, 2, 3, 49, 50, 51, 52, 53, 88, 84, 85].forEach(d => RISK[d] = 'medio');
+[5, 6, 7, 8, 9, 41, 42, 43, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 28, 26, 27, 29, 33, 31, 32, 35, 36, 37, 38, 39, 19, 20, 21, 22].forEach(d => RISK[d] = 'alto');
+const RISK_NOTE = {30: 'Nell’Allegato IV, tra i settori a rischio alto, compare “33 – Fabbricazione di altri mezzi di trasporto”: la descrizione è quella della divisione 30, il numero quello della 33. Classe alto attribuita alla 30 per la descrizione: verificare.',
+  86: 'Nell’Allegato IV (testo fornito, pag. 136) sotto “Rischio ALTO” compare l’intestazione “Q – Sanità e assistenza sociale” senza l’elenco delle divisioni; la 88 è espressamente a rischio medio. Classe alto attribuita alle divisioni 86 e 87 per esclusione: verificare sul testo in G.U.',
+  87: 'Nell’Allegato IV (testo fornito, pag. 136) sotto “Rischio ALTO” compare l’intestazione “Q – Sanità e assistenza sociale” senza l’elenco delle divisioni; la 88 è espressamente a rischio medio. Classe alto attribuita alle divisioni 86 e 87 per esclusione: verificare sul testo in G.U.'};
+RISK[30] = 'alto'; RISK[86] = 'alto'; RISK[87] = 'alto';
+const RISK_ORE = {basso: '4 + 4 = 8 ore', medio: '4 + 8 = 12 ore', alto: '4 + 12 = 16 ore'};
+function riskOf22(code) { const d = parseInt(code.slice(0, 2), 10); return isNaN(d) ? null : {div: d, cls: RISK[d] || null, note: RISK_NOTE[d] || ''}; }
+function specModules(code22) {
+  const d = parseInt(code22.slice(0, 2), 10), out = [];
+  if (d === 1 || d === 2) out.push(['RSPP/ASPP: B-SP1 Agricoltura, silvicoltura, zootecnia (16 ore)', 'DL-RSPP: modulo integrativo 1 (16 ore)']);
+  if (d === 3) out.push(['RSPP/ASPP: B-SP2 Pesca (12 ore)', 'DL-RSPP: modulo integrativo 2 (12 ore)']);
+  if (d >= 41 && d <= 43) out.push(['RSPP/ASPP: B-SP3 Costruzioni (16 ore)', 'DL-RSPP: modulo integrativo 3 (16 ore)']);
+  if (d === 19 || d === 20) out.push(['RSPP/ASPP: B-SP5 Chimico-petrolchimico (16 ore)', 'DL-RSPP: modulo integrativo 4 (16 ore)']);
+  if (code22.startsWith('86.1') || d === 87) out.push(['RSPP/ASPP: B-SP4 Sanità residenziale (12 ore)']);
+  return out.flat();
+}
+function normAteco(s) {
+  s = String(s).trim().toUpperCase();
+  if (/^[A-V]$/.test(s)) return s;
+  const d = s.replace(/[^0-9]/g, '');
+  if (!d || !/^[0-9.\s]+$/.test(s)) return null;
+  if (d.length === 1) return '0' + d;
+  if (d.length === 2) return d;
+  if (d.length === 3) return d.slice(0, 2) + '.' + d[2];
+  if (d.length === 4) return d.slice(0, 2) + '.' + d.slice(2, 4);
+  if (d.length === 5) return d.slice(0, 2) + '.' + d.slice(2, 4) + '.' + d[4];
+  return d.slice(0, 2) + '.' + d.slice(2, 4) + '.' + d.slice(4, 6);
+}
+let ATX = null;
+function prepAteco(A) {
+  if (ATX) return ATX;
+  const byCode = {}, kids = {};
+  A.c25.forEach(([c, t, l, p]) => { byCode[c] = {c, t, l, p}; (kids[p] = kids[p] || []).push(c); });
+  const rev = {};
+  Object.entries(A.r25).forEach(([c25, arr]) => arr.forEach(([c22]) => (rev[c22] = rev[c22] || []).push(c25)));
+  ATX = {byCode, kids, rev, list: A.c25.map(([c, t, l]) => ({c, t, l, n: norm(c + ' ' + t), nn: norm((A.notes[c] || []).filter(x => x[0] !== 3).map(x => x[2]).join(' '))}))};
+  return ATX;
+}
+const LIV = {1: 'Sezione', 2: 'Divisione', 3: 'Gruppo', 4: 'Classe', 5: 'Categoria', 6: 'Sottocategoria'};
+const NOTE_T = {1: 'Nota', 2: 'Comprende', 3: 'Non comprende', 5: 'Comprende anche', 6: 'Nota operativa'};
+async function vAteco(v, q) {
+  const tk = ++RT; setTab('strumenti'); setHead('Codici ATECO', 'ATECO 2025 · ISTAT', {back: true}); loading(v);
+  let A; try { A = await lazy('ateco'); } catch (e) { v.innerHTML = '<div class="empty">Dati non disponibili offline: apri una volta l’app con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const X = prepAteco(A);
+  const st = {c: q.get('c') || '', v: q.get('v') || '25'};
+  v.innerHTML = `<div class="srch"><input id="ac" type="search" inputmode="text" autocomplete="off" placeholder="Codice (es. 43.99.09) o parola (es. ponteggi)" value="${esc(st.c)}"></div>
+    <div class="filters" style="margin-top:-4px"><button class="chipb" data-v="25">ATECO 2025</button><button class="chipb" data-v="22">ATECO 2007 (agg. 2022)</button></div>
+    <div id="ao"></div>`;
+  const draw = () => {
+    history.replaceState(null, '', '#/ateco?' + new URLSearchParams(st).toString());
+    v.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === st.v));
+    $('#ao').innerHTML = atecoHTML(A, X, st);
+  };
+  v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st.v = b.dataset.v; draw(); });
+  $('#ac').addEventListener('input', e => { st.c = e.target.value; clearTimeout(draw.h); draw.h = setTimeout(draw, 220); });
+  v.onclick = e => { const a = e.target.closest('[data-goc]'); if (a) { e.preventDefault(); st.c = a.dataset.goc; st.v = a.dataset.gov || st.v; $('#ac').value = st.c; draw(); $('#view').scrollTop = 0; } };
+  draw();
+}
+function riskBlock(codes22) {
+  const seen = {};
+  codes22.forEach(c => { const r = riskOf22(c); if (r && r.cls) (seen[r.cls] = seen[r.cls] || new Set()).add(r.div); });
+  const cls = Object.keys(seen);
+  if (!cls.length) return '<div class="small">Classe di rischio non determinabile da questo codice.</div>';
+  const notes = new Set(); codes22.forEach(c => { const r = riskOf22(c); if (r && r.note) notes.add(r.note); });
+  const mods = new Set(); codes22.forEach(c => specModules(c).forEach(m => mods.add(m)));
+  const col = {basso: 'var(--ok)', medio: 'var(--adm)', alto: 'var(--pen)'};
+  return `${cls.length > 1 ? '<div class="warn">Il codice corrisponde a più divisioni ATECO 2007 con classi diverse: la classe dipende dall’attività effettivamente svolta.</div>' : ''}
+   <div class="out" style="margin-top:6px">${['basso', 'medio', 'alto'].filter(k => seen[k]).map(k => `<div class="row"><span>Rischio <b style="color:${col[k]}">${k.toUpperCase()}</b> <span class="small">(div. 2007 ${[...seen[k]].map(d => String(d).padStart(2, '0')).join(', ')})</span></span><b>Lavoratori: ${RISK_ORE[k]}</b></div>`).join('')}</div>
+   ${[...notes].map(n => `<div class="small" style="margin-top:6px">⚠ ${esc(n)}</div>`).join('')}
+   ${mods.size ? `<div style="margin-top:8px"><b>Moduli di settore richiesti</b><ul style="margin:4px 0;padding-left:18px">${[...mods].map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+   <div class="small" style="margin-top:6px">Classe da Allegato IV dell’Accordo 17/04/2025 (ATECO 2007). Chi non frequenta i reparti produttivi può seguire il corso del rischio basso (punto 2.1.1). Durate minime, da adeguare alla valutazione dei rischi. <a href="#/formazione/lavoratori">Scheda lavoratori</a></div>`;
+}
+function atecoHTML(A, X, st) {
+  const raw = st.c.trim();
+  if (!raw) return `<div class="hint">Inserisci un codice ATECO (anche senza punti, es. 439909) o una parola. Con “ATECO 2007” cerchi i vecchi codici ancora presenti in molte visure e ottieni il nuovo codice 2025.</div><div class="small">${esc(A.meta.src)}. Licenza ${esc(A.meta.lic)}.</div>`;
+  const code = normAteco(raw);
+  if (code) {
+    if (st.v === '22') {
+      const t = A.c22[code];
+      if (!t) return `<div class="empty">Codice ${esc(code)} non presente in ATECO 2007 agg. 2022.${X.byCode[code] ? ` <a href="#" data-goc="${code}" data-gov="25">Cercalo in ATECO 2025</a>` : ''}</div>`;
+      const op = A.op[code], r = X.rev[code] || [];
+      return `<div class="card"><div class="small">ATECO 2007 (aggiornamento 2022)</div><div style="font-size:1.2rem;font-weight:800">${esc(code)}</div><div>${esc(t)}</div></div>
+        ${op ? `<h2 class="sec">Nuovo codice ATECO 2025</h2><div class="list"><a href="#" data-goc="${op[0]}" data-gov="25"><span class="n">${esc(op[0])}</span>${esc((X.byCode[op[0]] || {}).t || '')}<small>Codice rappresentativo ISTAT${op[1] && op[1] !== op[0] ? ' · per il Sistema camerale: ' + esc(op[1]) : ''}</small></a></div>` : ''}
+        ${r.length > 1 || (r.length === 1 && (!op || r[0] !== op[0])) ? `<h2 class="sec">Tutte le corrispondenze ATECO 2025</h2><div class="list">${r.map(c => `<a href="#" data-goc="${c}" data-gov="25"><span class="n">${esc(c)}</span>${esc((X.byCode[c] || {}).t || '')}</a>`).join('')}</div>` : ''}
+        <h2 class="sec">Formazione lavoratori (Accordo 2025)</h2><div class="card">${riskBlock([code])}</div>`;
+    }
+    const e = X.byCode[code];
+    if (!e) return `<div class="empty">Codice ${esc(code)} non presente in ATECO 2025.${A.c22[code] ? ` <a href="#" data-goc="${code}" data-gov="22">È un codice ATECO 2007: aprilo</a>` : ''}</div>`;
+    const chain = []; let p = e; while (p) { chain.unshift(p); p = X.byCode[p.p]; }
+    const kids = (X.kids[e.c] || []).map(c => X.byCode[c]);
+    const notes = A.notes[e.c] || [];
+    const grp = {}; notes.forEach(n => (grp[n[0]] = grp[n[0]] || []).push(n));
+    const corr = A.r25[e.c] || [];
+    let h = `<div class="card"><div class="small">${LIV[e.l] || ''} · ATECO 2025</div><div style="font-size:1.25rem;font-weight:800">${esc(e.c)}</div><div style="font-weight:600">${esc(e.t)}</div>
+      <div class="small" style="margin-top:6px">${chain.slice(0, -1).map(x => `<a href="#" data-goc="${x.c}">${esc(x.c)}</a> ${esc(x.t)}`).join(' › ')}</div></div>`;
+    const rc = e.l === 1 ? kids.flatMap(k => (A.r25[k.c] || []).map(x => x[0])) : corr.map(x => x[0]);
+    if (rc.length) h += `<h2 class="sec">Formazione lavoratori (Accordo 2025)</h2><div class="card">${riskBlock(rc)}</div>`;
+    [1, 2, 5, 3, 6].forEach(t => { if (grp[t]) h += `<h2 class="sec">${NOTE_T[t]}</h2><div class="card"><ul style="margin:0;padding-left:18px">${grp[t].map(n => `<li style="margin:3px 0">${esc(n[2])}${n[3] ? ` <a href="#" data-goc="${esc(n[3])}">(${esc(n[3])})</a>` : ''}</li>`).join('')}</ul></div>`; });
+    if (kids.length) h += `<h2 class="sec">Codici inclusi (${kids.length})</h2><div class="list">${kids.map(k => `<a href="#" data-goc="${k.c}"><span class="n">${esc(k.c)}</span>${esc(k.t)}</a>`).join('')}</div>`;
+    if (corr.length) h += `<h2 class="sec">Corrispondenze con ATECO 2007 (agg. 2022)</h2><div class="list">${corr.map(x => `<a href="#" data-goc="${esc(x[0])}" data-gov="22"><span class="n">${esc(x[0])}</span>${esc(A.c22[x[0]] || '')}<small>Copertura: 2025 ${x[1] === 'T' ? 'totale' : 'parziale'} · 2022 ${x[2] === 'T' ? 'totale' : 'parziale'}${x[3] ? ' · ' + esc(x[3]) : ''}</small></a>`).join('')}</div>`;
+    h += `<div class="small">${esc(A.meta.src)}. Licenza ${esc(A.meta.lic)}.</div>`;
+    return h;
+  }
+  const ts = norm(raw).split(/\s+/).filter(t => t.length > 1);
+  if (!ts.length) return '';
+  const res = st.v === '22'
+    ? Object.entries(A.c22).filter(([c, t]) => { const n = norm(c + ' ' + t); return ts.every(x => n.includes(x)); }).map(([c, t]) => ({c, t}))
+    : (() => { const a = X.list.filter(x => ts.every(t => x.n.includes(t))); const b = X.list.filter(x => !a.includes(x) && ts.every(t => x.n.includes(t) || x.nn.includes(t))); b.forEach(x => x.viaNote = true); a.forEach(x => x.viaNote = false); return a.concat(b); })();
+  if (!res.length) return '<div class="empty">Nessun codice trovato</div>';
+  return `<div class="hint">${res.length} risultati${res.some(x => x.viaNote) ? ' (in fondo quelli trovati solo nelle note esplicative ISTAT)' : ''}</div><div class="list">${res.slice(0, 150).map(x => `<a href="#" data-goc="${x.c}"><span class="n">${esc(x.c)}</span>${snippet(x.t, ts)}${x.viaNote ? '<small>Trovato nelle note esplicative</small>' : ''}</a>`).join('')}</div>`;
 }
 
 /* ---------------- boot ---------------- */
