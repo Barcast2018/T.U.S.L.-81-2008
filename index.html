@@ -174,6 +174,40 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .relit .sb{display:inline-block;margin:0 0 4px}
 .relt{display:block;font-size:.82rem;color:var(--tx2);line-height:1.35}
 .relnote{padding:9px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--tx2)}
+.ckbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem}
+.ckacts{display:flex;gap:6px}
+.ckacts .btn{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.ckacts .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kored{color:#b3261e}
+.ckf{display:flex;margin:0 14px 8px;gap:6px}
+.ckf a{flex:1;text-align:center;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;font-size:.82rem}
+.ckf a.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cksec{margin:0 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cksec>summary{padding:12px 14px;font-weight:700;list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.cksec>summary::-webkit-details-marker{display:none}
+.ckc{font-weight:400;color:var(--tx2);font-size:.82rem;white-space:nowrap}
+.ckit{padding:11px 14px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.ckit.ok{border-left-color:#2e7d32}.ckit.ko{border-left-color:#b3261e;background:rgba(179,38,30,.05)}.ckit.na{border-left-color:#9aa5b1;opacity:.75}
+.ckt{font-size:.93rem;line-height:1.35}
+.ckrefs{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px}
+.ckrefs .chip{font-size:.74rem;padding:3px 8px;border-radius:20px;background:var(--chip,#e6eef6);color:var(--blue);text-decoration:none}
+.ckbtn{display:flex;gap:6px}
+.ckbtn button{flex:1;padding:8px 4px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.8rem}
+.ckbtn button[data-v=ok].on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.ckbtn button[data-v=ko].on{background:#b3261e;color:#fff;border-color:#b3261e}
+.ckbtn button[data-v=na].on{background:#6b7785;color:#fff;border-color:#6b7785}
+.ckko{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.ckko .sb{display:block}
+.ckko textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:.85rem;background:var(--bg);color:var(--tx)}
+.cknone{font-size:.82rem;color:var(--tx2)}
+.cksum{margin:0 14px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ckh{display:flex;align-items:center;gap:8px;font-weight:700}
+.ckn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#b3261e;color:#fff;font-size:.8rem}
+.cksum ul{margin:8px 0;padding-left:20px;font-size:.88rem}
+.cksum .ent{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px;font-size:.86rem}
+.cksum .tag{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff}
+.cksum .tag.P{background:#b3261e}.cksum .tag.A{background:#a36a00}
+.cksum .small{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -191,7 +225,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.3.0';
+const APPV = '1.4.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -243,7 +277,7 @@ function parseSRef(ref) {
   let rest = ref.slice(m.index + m[0].length);
   const nextArt = rest.search(/\bart\.\s*\d/i); if (nextArt >= 0) rest = rest.slice(0, nextArt);
   const keys = [];
-  const cm = rest.match(new RegExp('co(?:\\.|mm[ai])\\s*((?:\\d+(?:[\\s-]?' + SUF + ')?(?:\\s*(?:,|\\be\\b|\\bed\\b)\\s*(?=\\d))?)+)', 'i'));
+  const cm = rest.match(new RegExp('co(?:\\.|mm[ai])\\s*((?:\\d+(?:[\\s-]?' + SUF + ')?(?:\\s*(?:,\\s*(?:e|ed)\\b|,|\\be\\b|\\bed\\b)\\s*(?=\\d))?)+)', 'i'));
   let cos = [];
   if (cm) cos = (cm[1].match(new RegExp('\\d+(?:[\\s-]?' + SUF + ')?', 'g')) || []).map(normN);
   const tail = cm ? rest.slice(cm.index + cm[0].length) : rest;
@@ -561,6 +595,7 @@ function route() {
       case 'formazione': return p[1] ? vFormCard(v, p[1]) : vForm(v, q);
       case 'asr': return vAsr(v, p[1]);
       case 'ateco': return vAteco(v, q);
+      case 'check': return vCheck(v, p[1], q);
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
   v.innerHTML = '<div class="empty">Pagina non trovata</div>';
@@ -615,6 +650,7 @@ function homeHTML() {
     <a class="tile" href="#/calc"><img class="i" src="img/termini.png" alt=""><span><b>Termini 758/94</b><small>Scadenze e somma</small></span></a>
     <a class="tile" href="#/formazione"><img class="i" src="img/formazione.png" alt=""><span><b>Formazione</b><small>Accordo Stato-Regioni 2025</small></span></a>
     <a class="tile" href="#/ateco"><img class="i" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>2025 e 2007, classe di rischio</small></span></a>
+    <a class="tile" href="#/check"><img class="i" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo</b><small>Checklist cantiere e sanzioni</small></span></a>
     <a class="tile" href="#/pref"><img class="i" src="img/preferiti.png" alt=""><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
   </div>
   ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
@@ -865,6 +901,7 @@ function vSanz(v, q) {
 function vTools(v) {
   setTab('strumenti'); setHead('Strumenti', '');
   v.innerHTML = `<div class="list">
+    <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo in cantiere</b><small>Checklist con norme, sanzioni e riepilogo da copiare</small></span></a>
     <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/calc"><img class="lic" src="img/termini.png" alt=""><span><b>Termini e somma 758/94</b><small>Scadenza prescrizione, verifica, ammissione al pagamento, comunicazioni al PM</small></span></a>
     <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
@@ -1011,9 +1048,126 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 9 + 14 + 136 + Object.keys(D.meta.pg).length;
+    const need = 11 + 14 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
+}
+
+/* ---------------- sopralluogo in cantiere (checklist) ---------------- */
+// Lo stato resta solo su questo dispositivo (localStorage). Le sanzioni sono ricavate dai riquadri del testo.
+const CK_KEY = 'check1';
+function ckState() { const s = LS.get(CK_KEY, null); return s && s.s ? s : {s: {}, n: {}, t: Date.now()}; }
+function ckSave(s) { LS.set(CK_KEY, s); }
+// testo del riquadro senza richiami di nota (anche quelli non marcati come apice: "sei mesi 179 o ammenda")
+function eplain(e) {
+  return e.l.map(l => l.filter(x => !/s/.test(x[1] || '')).map(x => x[0]).join('')).join(' ').replace(/\s+/g, ' ')
+    .replace(/([a-zàèéìòù]+) (\d{1,3}) (?=([a-zàèéìòù]+))/gi, (m, w, n, nx) => /^(art|artt|articolo|articoli|co|comma|commi|lett|lettera|n|numero|punto|punti|da|a|fino|ogni|e|ed|di|al|allegato|legge|decreto|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)$/i.test(w) || /^(euro|mesi|giorni|ore|anni|metri|cm|uomini|lavoratori|e|ed|del|della|dello|dei|delle|bis|ter|quater)$/i.test(nx) ? m : w + ' ')
+    .replace(/(euro)(\d{1,3})(?=\s|\[|$)/g, '$1').trim();
+}
+function ckEntries(p) {
+  const [a, id] = p.split(':'); const m = SMAP[a] || {};
+  const es = m[id] || m['c' + commaOf(id)] || m['*'] || [];
+  return es.filter(e => /^(art|all)/i.test(e.raw.trim()));
+}
+function ckRef(p) {
+  const [a, id] = p.split(':'); const co = commaOf(id), le = id.slice(co.length + 2);
+  return 'Art. ' + a + ', co. ' + co + (le ? ', lett. ' + le + ')' : '');
+}
+function ckHref(p) { const [a, id] = p.split(':'); return '#/art/' + a + '/' + id; }
+function ckAllHref(x) { const [n, pid] = x.split('/'); return '#/all/' + n + (pid ? '/' + pid : ''); }
+function ckAmountText(e) {
+  const out = [];
+  e.lam.forEach(am => am.a.forEach(a => {
+    if (a.k === 'P') out.push('somma ex art. 21, c. 2, D.Lgs. 758/94 (¼ del massimo dell’ammenda): ' + eur(r2(a.max / 4)) + (am.pl ? ' per ciascun lavoratore/unità' : ''));
+    else { const tr = r2(a.max / 3), dm = a.min != null ? r2(a.min * 2) : null; out.push('misura ridotta art. 16 L. 689/81: ' + eur(dm != null ? Math.min(tr, dm) : tr) + (am.pl ? ' per ciascun lavoratore/unità' : '')); }
+  }));
+  return out;
+}
+const CK_OMO = {'70:c2': ['87', 'c5'], '71:c3': ['87', 'c6'], '96:c1-a': ['159', 'c3']};
+function ckItems(C) { const r = []; C.sez.forEach(s => s.i.forEach(i => r.push(Object.assign({sez: s}, i)))); return r; }
+
+async function vCheck(v, sub, q) {
+  const tk = ++RT; setTab('strumenti'); setHead('Sopralluogo cantiere', 'Checklist · salvata solo su questo dispositivo', {back: true}); loading(v);
+  let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  if (sub === 'r') return vCheckSum(v, C);
+  const st = ckState(), items = ckItems(C);
+  const f = q.get('f') || 'tutte';
+  const cnt = {ok: 0, ko: 0, na: 0}; items.forEach(i => { if (st.s[i.id]) cnt[st.s[i.id]]++; });
+  const done = cnt.ok + cnt.ko + cnt.na;
+  const itemHTML = i => {
+    const s = st.s[i.id] || '';
+    const refs = i.p.map(p => `<a class="chip" href="${ckHref(p)}">${esc(ckRef(p))}</a>`).join('') + (i.all ? `<a class="chip" href="${ckAllHref(i.all)}">All. ${esc(i.all.replace(/\/p/, ' p. '))}</a>` : '');
+    let ko = '';
+    if (s === 'ko') {
+      const es = i.p.flatMap(ckEntries);
+      ko = `<div class="ckko">${es.length ? es.map(e => `<a class="sb ${e.kind}" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)} <small>(${esc(e.dest.replace(/^Sanzioni\s*/i, ''))})</small></a>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
+        <textarea data-note="${i.id}" rows="2" placeholder="Osservazioni (es. zona, piano, lato). Evita nomi e dati personali.">${esc(st.n[i.id] || '')}</textarea></div>`;
+    }
+    return `<div class="ckit ${s}" id="ck-${i.id}"><div class="ckt">${esc(i.t)}</div><div class="ckrefs">${refs}</div>
+      <div class="ckbtn" data-id="${i.id}"><button data-v="ok" class="${s === 'ok' ? 'on' : ''}">✓ Conforme</button><button data-v="ko" class="${s === 'ko' ? 'on' : ''}">✗ Non conforme</button><button data-v="na" class="${s === 'na' ? 'on' : ''}">N.A.</button></div>${ko}</div>`;
+  };
+  const show = i => f === 'tutte' || (f === 'da' && !st.s[i.id]) || (f === 'ko' && st.s[i.id] === 'ko');
+  v.innerHTML = `<div class="ckbar"><div><b>${done}</b> / ${items.length} valutate · <b class="kored">${cnt.ko}</b> non conformi</div>
+    <div class="ckacts"><a class="btn pri" href="#/check/r">Riepilogo${cnt.ko ? ' (' + cnt.ko + ')' : ''}</a><button class="btn" id="cknew">Nuovo</button></div></div>
+    <div class="seg ckf">${[['tutte', 'Tutte'], ['da', 'Da valutare'], ['ko', 'Non conformi']].map(([k, l]) => `<a href="#/check?f=${k}" class="${f === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+    <div class="hint">Iniziato il ${fmtIt(new Date(st.t))}. Per ogni voce: tocca il riferimento per leggere la norma; con “Non conforme” compaiono le sanzioni del testo e le osservazioni.</div>
+    ${C.sez.map(s => { const its = s.i.filter(show); if (!its.length) return ''; const k = s.i.filter(i => st.s[i.id] === 'ko').length, d = s.i.filter(i => st.s[i.id]).length;
+      return `<details class="cksec" ${f !== 'tutte' || d < s.i.length ? 'open' : ''}><summary>${esc(s.t)}<span class="ckc">${d}/${s.i.length}${k ? ` · <b class="kored">${k} ✗</b>` : ''}</span></summary>${its.map(itemHTML).join('')}</details>`; }).join('') || '<div class="empty">Nessuna voce in questo filtro.</div>'}`;
+  v.onclick = ev => {
+    const b = ev.target.closest('.ckbtn button');
+    if (b) {
+      const id = b.parentNode.dataset.id, val = b.dataset.v, s = ckState();
+      if (s.s[id] === val) delete s.s[id]; else s.s[id] = val;
+      ckSave(s); const y = $('#view').scrollTop; vCheckRerender(v, q, y); return;
+    }
+    if (ev.target.id === 'cknew') {
+      if (confirm('Cancellare esiti e osservazioni e iniziare un nuovo sopralluogo?')) { LS.set(CK_KEY, null); vCheckRerender(v, q, 0); }
+    }
+  };
+  v.oninput = ev => { const t = ev.target.closest('textarea[data-note]'); if (!t) return; const s = ckState(); s.n[t.dataset.note] = t.value; ckSave(s); };
+}
+function vCheckRerender(v, q, y) { vCheck(v, null, q).then(() => { $('#view').scrollTop = y; }); }
+
+function ckViolations(C) {
+  const st = ckState(), items = ckItems(C).filter(i => st.s[i.id] === 'ko');
+  const V = new Map();
+  for (const i of items) for (const p of i.p) {
+    if (!V.has(p)) V.set(p, {p, items: []});
+    V.get(p).items.push(i);
+  }
+  return {st, list: [...V.values()].sort((a, b) => { const [x, xi] = a.p.split(':'), [y, yi] = b.p.split(':'); return (parseInt(x) - parseInt(y)) || xi.localeCompare(yi, 'it', {numeric: true}); })};
+}
+function vCheckSum(v, C) {
+  setHead('Riepilogo sopralluogo', 'Non conformità e sanzioni dal testo', {back: true});
+  const {st, list} = ckViolations(C);
+  if (!list.length) { v.innerHTML = '<div class="empty">Nessuna voce segnata come non conforme.<br><a href="#/check">Torna alla checklist</a></div>'; return; }
+  const omo = p => { const o = CK_OMO[p]; return o ? `<div class="relnote">Categoria omogenea: più precetti violati dello stesso gruppo valgono come unica violazione (<a href="#/art/${o[0]}/${o[1]}">art. ${o[0]}, co. ${o[1].slice(1)}</a>); precisare comunque i singoli precetti.</div>` : ''; };
+  let nP = 0, nA = 0;
+  const cards = list.map((x, k) => {
+    const es = ckEntries(x.p);
+    if (es.some(e => e.kind === 'P')) nP++; else if (es.length) nA++;
+    return `<section class="cksum"><div class="ckh"><span class="ckn">${k + 1}</span><a href="${ckHref(x.p)}">${esc(ckRef(x.p))}</a></div>
+      <ul>${x.items.map(i => `<li>${esc(i.t)}${st.n[i.id] ? `<br><small>${esc(st.n[i.id])}</small>` : ''}</li>`).join('')}</ul>
+      ${es.length ? es.map(e => `<div class="ent"><div class="ln"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> <small>${esc(e.dest.replace(/^Sanzioni\s*/i, ''))}</small></div><div class="ln">${esc(eplain(e))}</div>${calcLines(e)}<a class="small" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">Vai al riquadro ›</a></div>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
+      ${omo(x.p)}</section>`;
+  }).join('');
+  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> precetti violati · ${nP} penali · ${nA} amministrativi</div><div class="ckacts"><button class="btn pri" id="ckcopy">Copia testo</button><a class="btn" href="#/check">Checklist</a></div></div>
+    <div class="hint">Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Quando un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
+  v.onclick = ev => { if (ev.target.id === 'ckcopy') copy(ckText(list, st)); };
+}
+function ckText(list, st) {
+  const L = ['SOPRALLUOGO DEL ' + fmtIt(new Date(st.t)) + ' – NON CONFORMITÀ RILEVATE (D.Lgs. 81/2008)', ''];
+  list.forEach((x, k) => {
+    L.push((k + 1) + ') Violazione dell’' + ckRef(x.p).replace(/^Art\./, 'art.') + ' D.Lgs. 81/2008');
+    x.items.forEach(i => L.push('   Riscontro: ' + i.t + (st.n[i.id] ? ' – ' + st.n[i.id] : '')));
+    const es = ckEntries(x.p);
+    if (!es.length) L.push('   Sanzione: nessun riquadro collegato nel testo – verificare.');
+    es.forEach(e => { L.push('   Sanzione (' + e.dest.replace(/^Sanzioni\s*/i, '') + '): ' + eplain(e)); ckAmountText(e).forEach(t => L.push('   → ' + t)); });
+    const o = CK_OMO[x.p]; if (o) L.push('   Nota: categoria omogenea, art. ' + o[0] + ', co. ' + o[1].slice(1) + ' D.Lgs. 81/2008.');
+    L.push('');
+  });
+  return L.join('\n');
 }
 
 /* ---------------- lazy data (formazione, ateco) ---------------- */

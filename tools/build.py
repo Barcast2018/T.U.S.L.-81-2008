@@ -286,7 +286,7 @@ def assign_ids(units, sec):
     for u in units:
         comma = None
         xs = sorted(set(round(b['x0']) for b in u['b'] if b['k'] == 'p'))
-        scope = ''; nscope = 0
+        scope = ''; nscope = 0; deep = False
         for b in u['b']:
             if sec == 'A' and b['k'] == 'h':
                 ht = runs_text(b['r']).strip()
@@ -295,6 +295,7 @@ def assign_ids(units, sec):
                     nscope += 1
                     scope = '' if (nscope == 1 and ht.upper().startswith('PARTE')) else ms.group(1) + '-'
                 if b.get('id'): b['id'] = 'p' + scope + b['id'][1:]
+                deep = False
                 continue
             if b['k'] != 'p': continue
             t = runs_text(b['r'])
@@ -316,19 +317,42 @@ def assign_ids(units, sec):
                 m = RE_PUNTO.match(t)
                 if m:
                     b['id'] = 'p' + scope + m.group(1); b['lv'] = 0
+                    deep = m.group(1).count('.') >= 2
                 else:
                     m = RE_COMMA.match(t)
-                    if m and b['x0'] < 47: b['id'] = 'p' + scope + m.group(1); b['lv'] = 0
+                    if m and b['x0'] < 47 and deep: b['lv'] = 1       # "1.", "2." list inside a point such as 5.6.1
+                    elif m and b['x0'] < 47: b['id'] = 'p' + scope + m.group(1); b['lv'] = 0
                     else:
                         b['lv'] = 0 if b['x0'] < 47 else 1
         for b in u['b']:
             b.pop('x0', None)
+        if sec == 'A': dedupe_ids(u)
+
+def dedupe_ids(u):
+    # numbering that restarts inside an annex (e.g. All. XIII: two sets of prescriptions; All. XXI: two courses)
+    # gets a section prefix 'S2-', 'S3-'...; an isolated repeated sub-point gets a '-2' suffix.
+    seen = set(); pre = ''; nsec = 1
+    for b in u['b']:
+        i = b.get('id')
+        if not i: continue
+        if pre: i = 'p' + pre + i[1:]
+        if i in seen:
+            if '.' not in i[1:].split('-')[-1] and not pre.startswith('S' + str(nsec + 1)):   # top-level restart
+                nsec += 1; pre = 'S%d-' % nsec; i = 'p' + pre + b['id'][1:]
+            n = 2
+            while i in seen: i = b['id'] + '-' + str(n) if not pre else 'p' + pre + b['id'][1:] + '-' + str(n); n += 1
+        b['id'] = i; seen.add(i)
+
 assign_ids(arts, 'D'); assign_ids(alls, 'A')
 
 # ---------------- sanctions index ----------------
 sanz = []
 RE_REF = re.compile(r'^(Art\.\s*[^:]+?|ALL\.\s*[^:]+?)\s*:')
 for a in arts:
+    # drop stray entries made only of a footnote number (e.g. art. 137: "229")
+    for b in a['b']:
+        if b['k'] == 'box': b['e'] = [e for e in b['e'] if not re.fullmatch(r'\s*\d{1,3}\s*', ' '.join(runs_text(l) for l in e['l']))]
+    a['b'] = [b for b in a['b'] if b['k'] != 'box' or b['e']]
     for b in a['b']:
         if b['k'] != 'box': continue
         b.pop('key', None); b.pop('lastpg', None); b.pop('open', None)
