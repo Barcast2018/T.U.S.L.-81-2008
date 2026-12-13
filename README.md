@@ -1,17 +1,8 @@
 # Testo Unico Sulla Sicurezza Sul Lavoro
 
-App web installabile (PWA) per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I), termini della procedura ex D.Lgs. 758/1994, formazione secondo l'Accordo Stato-Regioni 17/04/2025 e consultazione dei codici ATECO 2025/2007 con classe di rischio.
+App web installabile per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I), termini della procedura ex D.Lgs. 758/1994, formazione secondo l'Accordo Stato-Regioni 17/04/2025 e consultazione dei codici ATECO 2025/2007 con classe di rischio.
 
 Non usa App Store, server o account: è una pagina statica. Una volta installata funziona senza rete.
-
-## Pubblicazione su GitHub Pages (una tantum)
-
-1. Su github.com crea un repository **pubblico**, ad esempio `tu81` (senza README).
-2. Nel repository: **Add file → Upload files**. Il caricamento dal sito accetta al massimo 100 file per volta, quindi carica in due passaggi:
-   - prima tutto **tranne** la cartella `pg` (`index.html`, `data.json`, `sw.js`, `manifest.webmanifest`, `README.md`, cartelle `icons` e `tools`) → **Commit changes**;
-   - poi la cartella `pg` (93 immagini) → **Commit changes**.
-3. **Settings → Pages** → *Build and deployment*: Source = **Deploy from a branch**, Branch = **main**, cartella **/(root)** → Save.
-4. Dopo 1-2 minuti l'app è su `https://TUONOME.github.io/tu81/`.
 
 ## Installazione su iPhone
 
@@ -21,14 +12,7 @@ Non usa App Store, server o account: è una pagina statica. Una volta installata
 
 ## Aggiornamenti
 
-- Nuova versione dell'app o del testo: si caricano i file nuovi sul repository e si cambia `VERSION` in `sw.js` (es. `tu81-1.0.1`). All'apertura successiva con rete l'app mostra "Nuova versione disponibile → Aggiorna".
-- Nuova edizione del PDF Amato–Di Fiore: con Python 3, `pdfplumber`, `Pillow` e `pdftoppm` (poppler), dalla radice del repository con il PDF salvato come `tu.pdf`:
-  ```
-  python3 tools/extract.py
-  python3 tools/render.py
-  python3 tools/build.py
-  ```
-  Prima vanno aggiornati gli intervalli di pagine in `tools/extract.py` (`rng`) e l'etichetta `EDITION` in `tools/build.py`. Poi bisogna controllare a campione il risultato.
+- Nuova versione dell'app o del testo: all'apertura successiva con rete l'app mostra "Nuova versione disponibile → Aggiorna".
 
 ## Fonte e licenza
 
