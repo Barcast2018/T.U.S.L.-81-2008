@@ -24,6 +24,8 @@ for k, lst in ATT.items():
     for t in lst: shutil.copyfile(SRC + t['src'], t['f'])
 for r in rows:
     if r[0] in DUP: r[:] = r[:7] + [{'dup': DUP[r[0]]}]
+_D = json.load(open('data.json')); _A = {x['n'] for x in _D['arts']}; _L = {x['n'] for x in _D['alls']}
+for r in rows: r[4] = [x for x in r[4] if x in _A]; r[5] = [x for x in r[5] if x in _L]   # solo articoli/allegati esistenti
 json.dump({'v': 2, 'd': rows}, open('appidx.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(doc, open('appdoc.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(rows), 'documenti;', sum(1 for r in rows if r[0].startswith('N')), 'INL')

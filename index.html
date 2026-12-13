@@ -186,7 +186,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .relit .sb{display:inline-block;margin:0 0 4px}
 .relt{display:block;font-size:.82rem;color:var(--tx2);line-height:1.35}
 .relnote{padding:9px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--tx2)}
-.ckbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem}
+.ckbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem}
 .ckacts{display:flex;gap:6px}
 .ckacts .btn{padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.85rem;text-decoration:none;white-space:nowrap}
 .ckacts .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -281,10 +281,11 @@ main{overflow-x:clip;max-width:100%}
 #swp{position:fixed;top:45%;z-index:60;background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.18);padding:10px 14px;border-radius:22px;font-weight:700;font-size:.9rem;pointer-events:none;transition:background .15s,color .15s,transform .15s}
 #swp.r{right:12px}#swp.l{left:12px}#swp.go{background:var(--blue);color:#fff;transform:scale(1.06)}
 .cred{display:flex;align-items:center;gap:14px}.cred img{width:54px;height:54px;border-radius:13px;flex:none}.cred b{display:block;font-size:1.15rem;margin:1px 0}.cred .small{display:block}
-.out.wrap .row b{white-space:normal;overflow-wrap:anywhere}
+.out.wrap .row b{white-space:normal;overflow-wrap:break-word;min-width:0}
 .out.wrap .row span{flex:none}
 .card,.txt,.list a{overflow-wrap:break-word}
 .tbw{max-width:100%;overflow-x:auto}
+.t.fit{width:100%}.t.fit td.nw{width:1%;white-space:nowrap}.t.fit td{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .modt{width:100%;table-layout:fixed;font-size:.84rem}.modt td{overflow-wrap:anywhere;hyphens:auto}.modt td:first-child{width:30%}.modt tr:first-child td{font-weight:700;font-size:.76rem}
 header#top .ttl{transition:opacity .2s}
 body.root.attop header#top .ttl{opacity:0}
@@ -297,7 +298,7 @@ body.root #lt{display:block}
 #lt .lt1{font-size:1.85rem;font-weight:800;line-height:1.12;letter-spacing:-.02em}
 #lt .lt2{font-size:.85rem;opacity:.75;margin-top:5px}
 nav#tabs{left:10px;right:10px;bottom:max(10px,calc(var(--safe-b) - 8px));padding:0 4px;border-radius:30px;border:1px solid var(--tabline);background:var(--tabglass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 8px 28px rgba(0,0,0,.16);view-transition-name:tabs}
-nav#tabs a{padding:8px 0 7px;border-radius:26px;margin:4px 0;min-width:0;font-size:.64rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav#tabs a{padding:8px 0 7px;border-radius:26px;margin:4px 0;min-width:0;font-size:10.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}  /* barra in basso: dimensione fissa, non segue la dimensione del testo */
 nav#tabs a.on{background:rgba(0,105,170,.12)}
 main{padding-bottom:calc(96px + var(--safe-b))}
 #toast{bottom:calc(96px + var(--safe-b))}
@@ -400,7 +401,7 @@ details[open]>*:not(summary){animation:dropin .22s ease}
 <div id="splash"><img src="icons/icon-512.png" alt=""><b>Testo Unico Sulla<br>Sicurezza Sul Lavoro</b><small>D.Lgs. 81/2008 · ed. ottobre 2026</small></div>
 <script>
 'use strict';
-const APPV = '1.10.1';
+const APPV = '1.10.2';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -1766,11 +1767,12 @@ function vSpSum(v, C, sp) {
     }
   }
   const dlab = t => (DESTS.find(d => d[0] === t) || [0, 'Altri destinatari'])[1];
-  const dash = `<div class="dash"><div class="dk"><div><b>${list.length}</b><small>violazioni</small></div><div><b style="color:#d12d4a">${nP}</b><small>penali</small></div><div><b style="color:#b07d00">${nA}</b><small>amministrative</small></div></div>
+  const dash = `<div class="dash"><div class="dk"><div><b>${list.length}</b><small>violazioni</small></div><div><b style="color:#d12d4a">${nP}</b><small>penali</small></div><div><b style="color:#b07d00">${nA}</b><small>amministrative</small></div>${list.length - nP - nA ? `<div><b style="color:var(--tx2)">${list.length - nP - nA}</b><small>senza sanzione</small></div>` : ''}</div>
     ${Object.entries(DB).map(([t, d]) => `<div class="dd"><div class="ddh"><b>${esc(dlab(t))}</b><span>${d.n} violazion${d.n === 1 ? 'e' : 'i'} · ${d.P} pen. · ${d.A} amm.</span></div>
       <div class="dds">${d.sp ? `<span>Prescrizioni (¼ max): <b>${eur(r2(d.sp))}</b></span>` : ''}${d.sa ? `<span>Misure ridotte: <b>${eur(r2(d.sa))}</b></span>` : ''}${d.und ? `<span class="small">${d.und} da definire (più riquadri possibili)</span>` : ''}</div></div>`).join('')}
     <div class="small" style="padding:8px 14px 10px">Somme indicative, per ciascun destinatario: verificare riquadro e importi applicabili.</div></div>`;
-  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> violazioni · ${nP} penali · ${nA} amministrative</div><div class="ckacts"><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
+  const nN = list.length - nP - nA, pl = (n, u, m) => n + ' ' + (n === 1 ? u : m);
+  v.innerHTML = `<div class="ckbar"><div><b>${pl(list.length, 'violazione', 'violazioni')}</b> · ${pl(nP, 'penale', 'penali')} · ${pl(nA, 'amministrativa', 'amministrative')}${nN ? ' · ' + pl(nN, 'senza sanzione', 'senza sanzione') : ''}</div><div class="ckacts"><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
     <div class="ckshare"><button class="btn pri" id="ckpdf">PDF</button><button class="btn" id="ckshare">Condividi testo</button><button class="btn" id="ckcopy">Copia testo</button></div>
     ${dash}
     <div class="hint">${esc(sp.tit || '')} · ${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Se un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
@@ -2190,9 +2192,9 @@ async function vFormCard(v, id) {
   <div class="card"><b>Chi</b><div style="margin-top:4px">${esc(c.chi)}</div></div>`;
   if (c.attr) {
     html += `<h2 class="sec">Attrezzature e durate (moduli in ore)</h2>` + c.attr.map(a => `<div class="card"><b>${esc(a[0])}</b> <span class="small">punto ${esc(a[1])} · <a href="#/asr/${a[2][0]}">pagine ${a[2][0]}–${a[2][1]}</a></span>
-      <div class="tbw"><table class="t">${a[3].map(m => `<tr><td>${esc(m[0])}</td><td style="white-space:nowrap">${esc(m[1])} ore</td></tr>`).join('')}</table></div><div class="small"><b>Totale:</b> ${esc(a[4])}</div></div>`).join('');
+      <div class="tbw"><table class="t fit">${a[3].map(m => `<tr><td>${esc(m[0])}</td><td class="nw">${esc(m[1])}&nbsp;ore</td></tr>`).join('')}</table></div><div class="small"><b>Totale:</b> ${esc(a[4])}</div></div>`).join('');
   } else {
-    html += `<h2 class="sec">Durata e moduli</h2><div class="card"><div class="tbw"><table class="t">${c.moduli.map(m => `<tr><td>${esc(m[0])}</td>${c.moduli.some(x => x[1]) ? `<td style="white-space:nowrap">${esc(m[1] || '')}</td>` : ''}${c.moduli.some(x => x[2]) ? `<td>${esc(m[2] || '')}</td>` : ''}</tr>`).join('')}</table></div>`;
+    html += `<h2 class="sec">Durata e moduli</h2><div class="card"><div class="tbw"><table class="t fit">${c.moduli.map(m => `<tr><td>${esc(m[0]).replace(/\//g, '/\u200b')}</td>${c.moduli.some(x => x[1]) ? `<td class="nw">${esc(m[1] || '').replace(/ /g, '\u00a0')}</td>` : ''}${c.moduli.some(x => x[2]) ? `<td>${esc(m[2] || '')}</td>` : ''}</tr>`).join('')}</table></div>`;
   }
   if (!c.attr) html += `<div style="margin-top:6px"><b>${esc(c.totale)}</b></div></div>`; else html += `<div class="card small">${esc(c.totale)}</div>`;
   html += `<h2 class="sec">Aggiornamento</h2><div class="card"><div class="out wrap" style="margin-top:0"><div class="row"><span>Periodicità</span><b>${c.agg.anni === 1 ? 'annuale' : c.agg.anni + ' anni'}</b></div><div class="row"><span>Durata minima</span><b>${esc(c.agg.ore)}</b></div><div class="row"><span>Decorrenza</span><b>${esc(c.agg.decorre)}</b></div></div>${c.agg.note ? `<div class="small" style="margin-top:6px">${esc(c.agg.note)}</div>` : ''}<div class="small">${esc(c.agg.rif)}</div></div>`;
