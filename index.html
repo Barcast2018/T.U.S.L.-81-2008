@@ -11,6 +11,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/828x1792.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/750x1334.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1260x2736.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2208.jpg">
 <title>Testo Unico Sulla Sicurezza Sul Lavoro</title>
 <style>
 :root{
@@ -248,10 +260,109 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .ckshare .btn{flex:1;padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.88rem;font-weight:600}
 .ckshare .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ckshare .btn:disabled{opacity:.5}
+
+/* ===== v1.8: aspetto iOS ===== */
+:root{--glass:rgba(11,49,85,.78);--tabglass:rgba(255,255,255,.72);--tabline:rgba(0,0,0,.08)}
+:root[data-theme=dark]{--tabglass:rgba(28,38,50,.72);--tabline:rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tabglass:rgba(28,38,50,.72);--tabline:rgba(255,255,255,.08)}}
+header#top{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);view-transition-name:top}
+header#top .ttl{transition:opacity .2s}
+body.root.attop header#top .ttl{opacity:0}
+#prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:#6fc3ff;transition:width .1s linear}
+#lt{display:none;background:var(--ink);color:#fff;padding:2px max(16px,calc((100% - 820px)/2 + 4px)) 18px;border-radius:0 0 22px 22px;margin-bottom:6px}
+body.root #lt{display:block}
+#lt .lt1{font-size:1.85rem;font-weight:800;line-height:1.12;letter-spacing:-.02em}
+#lt .lt2{font-size:.85rem;opacity:.75;margin-top:5px}
+nav#tabs{left:10px;right:10px;bottom:max(10px,calc(var(--safe-b) - 8px));padding:0 4px;border-radius:30px;border:1px solid var(--tabline);background:var(--tabglass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 8px 28px rgba(0,0,0,.16);view-transition-name:tabs}
+nav#tabs a{padding:8px 0 7px;border-radius:26px;margin:4px 0}
+nav#tabs a.on{background:rgba(0,105,170,.12)}
+main{padding-bottom:calc(96px + var(--safe-b))}
+#toast{bottom:calc(96px + var(--safe-b))}
+#undo{bottom:calc(92px + var(--safe-b))}
+.hbtn .ham{display:inline-block;width:20px;height:14px;background:linear-gradient(#fff 0 0) 0 0/100% 2px no-repeat,linear-gradient(#fff 0 0) 0 6px/70% 2px no-repeat,linear-gradient(#fff 0 0) 0 12px/85% 2px no-repeat;vertical-align:middle}
+/* icone monocromatiche in quadrati colorati */
+.gi{--sz:30px;width:var(--sz);height:var(--sz);flex:none;border-radius:calc(var(--sz)*.25);background:var(--c);display:inline-grid;place-items:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+.gi::after{content:'';width:62%;height:62%;background:#fff;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;margin:6px 0 18px}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--tx);font-size:.74rem;font-weight:500;text-align:center;line-height:1.2}
+.app .gi{--sz:60px;box-shadow:0 4px 12px rgba(0,0,0,.12),inset 0 -2px 0 rgba(0,0,0,.08)}
+.app:active .gi{transform:scale(.93)}
+.cont{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 6px;padding:2px 12px 6px;scrollbar-width:none}
+.cont::-webkit-scrollbar{display:none}
+.cc{flex:0 0 78%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--tx);display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.cc .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);font-weight:700}
+.cc b{display:block;font-size:.95rem;margin:2px 0}
+.cc small{color:var(--tx2);font-size:.76rem}
+.cc .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden;display:flex}
+.cc .bar i{display:block;height:100%}
+/* transizioni */
+::view-transition-old(root){animation:vtout .18s ease both}
+::view-transition-new(root){animation:vtin .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtout{to{opacity:0;transform:translateX(-14px)}}
+@keyframes vtin{from{opacity:0;transform:translateX(22px)}}
+details[open]>*:not(summary){animation:dropin .22s ease}
+@keyframes dropin{from{opacity:0;transform:translateY(-6px)}}
+/* evidenziazioni discrete */
+[data-hl=soft] .txt .hl-p,[data-hl=soft] .txt .hl-m,[data-hl=soft] .txt .hl-y{background:none;padding:0;text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:3px}
+[data-hl=soft] .txt .hl-p{text-decoration-color:#e0447f}[data-hl=soft] .txt .hl-m{text-decoration-color:#e8892b}[data-hl=soft] .txt .hl-y{text-decoration-color:#d4b000}
+[data-hl=soft] td.hl-p{background:rgba(224,68,127,.12)}[data-hl=soft] td.hl-m{background:rgba(232,137,43,.12)}[data-hl=soft] td.hl-y{background:rgba(212,176,0,.14)}
+/* schermata di avvio interna */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:radial-gradient(120% 60% at 50% 38%,#2a6aa6 0%,#123c66 45%,#061a30 100%);transition:opacity .35s ease,visibility .35s}
+#splash img{width:34vw;max-width:150px;border-radius:22%;box-shadow:0 14px 34px rgba(0,0,0,.4);margin-bottom:14px;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#splash b{font-size:1.45rem;line-height:1.2;animation:fadeup .5s .12s ease both}
+#splash small{opacity:.7;font-size:.85rem;animation:fadeup .5s .2s ease both}
+#splash.off{opacity:0;visibility:hidden}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes fadeup{from{transform:translateY(10px);opacity:0}}
+/* stati vuoti */
+.emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 14px;color:var(--tx2)}
+.emp img{width:150px;height:auto;margin-bottom:6px}
+.emp b{color:var(--tx);font-size:1.02rem}
+.emp .btn{margin-top:10px}
+/* indice commi */
+.idxl a{display:flex;gap:10px;padding:9px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--tx);font-size:.9rem}
+.idxl a:first-child{border-top:0}
+.idxl a .n{flex:none;min-width:74px;font-weight:700;color:var(--blue)}
+.idxl a.sub{padding-left:22px;font-size:.84rem}
+.idxl a span{color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* presentazione */
+#onb{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 10px) 0 calc(var(--safe-b) + 16px)}
+#onb .sl{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#onb .sl::-webkit-scrollbar{display:none}
+#onb .s{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px;gap:10px}
+#onb .s img{width:58vw;max-width:240px;margin-bottom:10px}
+#onb .s h2{margin:0;font-size:1.5rem;letter-spacing:-.01em}
+#onb .s p{margin:0;color:var(--tx2);line-height:1.45;font-size:.98rem}
+#onb .s code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:.9rem}
+#onb .dots{display:flex;justify-content:center;gap:7px;margin:10px 0 14px}
+#onb .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:all .25s}
+#onb .dots i.on{width:22px;background:var(--blue)}
+#onb .bt{display:flex;gap:10px;padding:0 20px}
+#onb .bt button{flex:1;padding:14px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:1rem}
+#onb .bt .skip{background:transparent;color:var(--tx2);flex:0 0 auto}
+#onb .bt .go{background:var(--ink);color:#fff}
+.ckit{position:relative;overflow:hidden;padding:0}
+.ckit .ckin{position:relative;z-index:1;background:var(--card);padding:11px 14px;touch-action:pan-y}
+.ckit.ko .ckin{background:linear-gradient(rgba(179,38,30,.05),rgba(179,38,30,.05)),var(--card)}
+.ckit .swbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;color:#fff;background:var(--line)}
+.ckit .swbg span{opacity:0;transition:opacity .15s,transform .15s}
+.ckit.swr-ok .swbg{background:#30b158}.ckit.swr-ok .swbg span:first-child{opacity:.7}
+.ckit.swr-ko .swbg{background:#ff3b30}.ckit.swr-ko .swbg span:last-child{opacity:.7}
+.ckit.swgo .swbg span{opacity:1!important;transform:scale(1.08)}
+.cksec>summary{align-items:center;gap:10px}
+.ring{--sz:30px;width:var(--sz);height:var(--sz);border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#30b158 0 var(--ok),#ff3b30 var(--ok) var(--ko),var(--line) var(--ko) 100%)}
+.ring i{width:22px;height:22px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:.58rem;font-weight:700;color:var(--tx2)}
+.dash{margin:0 14px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dash .dk{display:flex;text-align:center;padding:12px 6px;background:linear-gradient(var(--chip),var(--card))}
+.dash .dk div{flex:1}.dash .dk b{display:block;font-size:1.6rem;line-height:1.1}.dash .dk small{color:var(--tx2);font-size:.74rem}
+.dash .dd{padding:10px 14px;border-top:1px solid var(--line)}
+.dash .ddh{font-size:.92rem}.dash .ddh b{display:block}.dash .ddh span{display:block;color:var(--tx2);font-size:.8rem}
+.dash .dds{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:.84rem}
 </style>
 </head>
 <body>
-<header id="top"><button class="back" id="bk" aria-label="Indietro" style="visibility:hidden">‹</button><div class="ttl"><div class="t1" id="t1">Testo Unico Sulla Sicurezza Sul Lavoro</div><div class="t2" id="t2">D.Lgs. 9 aprile 2008, n. 81</div></div><button class="hbtn" id="hfav" style="display:none" aria-label="Preferito">☆</button></header>
+<header id="top"><button class="back" id="bk" aria-label="Indietro" style="visibility:hidden">‹</button><div class="ttl"><div class="t1" id="t1">Testo Unico Sulla Sicurezza Sul Lavoro</div><div class="t2" id="t2">D.Lgs. 9 aprile 2008, n. 81</div></div><button class="hbtn" id="hidx" style="display:none" aria-label="Indice dei commi"><span class="ham"></span></button><button class="hbtn" id="hfav" style="display:none" aria-label="Preferito">☆</button><div id="prog"></div></header>
+<div id="lt"><div class="lt1" id="lt1"></div><div class="lt2" id="lt2"></div></div>
 <div id="upd"><span>Nuova versione disponibile</span><button id="updb">Aggiorna</button></div>
 <main id="view"><div class="load">Caricamento del testo…</div></main>
 <nav id="tabs">
@@ -262,9 +373,10 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 </nav>
 <div id="sheet"><div class="bg"></div><div class="pn"><div class="grab"></div><div id="shc"></div></div></div>
 <div id="toast"></div>
+<div id="splash"><img src="icons/icon-512.png" alt=""><b>Testo Unico Sulla<br>Sicurezza Sul Lavoro</b><small>D.Lgs. 81/2008 · ed. ottobre 2026</small></div>
 <script>
 'use strict';
-const APPV = '1.7.0';
+const APPV = '1.8.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -289,6 +401,7 @@ function applySettings() {
   document.documentElement.style.setProperty('--fs', (17 * s.fs / 100).toFixed(1) + 'px');
   if (s.th === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', s.th);
+  if (s.hl === 'soft') document.documentElement.setAttribute('data-hl', 'soft'); else document.documentElement.removeAttribute('data-hl');
 }
 applySettings();
 
@@ -588,12 +701,57 @@ function R(runs, ctx) {
 function setHead(t1, t2, opts = {}) {
   $('#t1').textContent = t1; $('#t2').textContent = t2 || '';
   $('#bk').style.visibility = opts.back ? 'visible' : 'hidden';
+  // titolo grande stile iOS sulle pagine principali (senza "indietro")
+  $('#lt1').textContent = t1; $('#lt2').textContent = t2 || '';
+  document.body.classList.toggle('root', !opts.back);
+  HEADT = {t1, t2: t2 || ''}; FOLLOW = null; $('#prog').style.width = '0';
+  const hi = $('#hidx');
+  if (opts.idx) { hi.style.display = ''; hi.onclick = opts.idx; } else hi.style.display = 'none';
+  onScroll();
   const hf = $('#hfav');
   if (opts.fav) {
     hf.style.display = ''; const on = isFav(opts.fav.h); hf.textContent = on ? '★' : '☆';
     hf.onclick = () => { toggleFav(opts.fav); hf.textContent = isFav(opts.fav.h) ? '★' : '☆'; };
   } else hf.style.display = 'none';
 }
+let HEADT = {t1: '', t2: ''}, FOLLOW = null, SCRL = 0, CKD = null;
+// intestazione: titolo piccolo visibile solo dopo il titolo grande; negli articoli mostra il comma corrente e l'avanzamento
+function onScroll() {
+  if (SCRL) return;
+  SCRL = requestAnimationFrame(() => {
+    SCRL = 0;
+    const y = window.scrollY, lt = $('#lt');
+    document.body.classList.toggle('attop', y < (lt.offsetHeight || 0) - 24);
+    if (!FOLLOW) return;
+    const hb = $('#top').getBoundingClientRect().bottom + 6;
+    let cur = null;
+    for (const el of FOLLOW.els) { if (el.getBoundingClientRect().top <= hb) cur = el; else break; }
+    const past = FOLLOW.head.getBoundingClientRect().bottom < hb;
+    $('#t2').textContent = past && cur ? FOLLOW.lab + ' · ' + idLabel(cur.dataset.id) : HEADT.t2;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#prog').style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+  });
+}
+window.addEventListener('scroll', onScroll, {passive: true});
+function followUnit(v, u) {
+  FOLLOW = {els: [...v.querySelectorAll('.par[data-id]')], head: v.querySelector('.uhead') || v, lab: u.kind === 'a' ? 'Art. ' + u.n : 'All. ' + u.n};
+  onScroll();
+}
+// indice dei commi/punti
+function idxSheet(u) {
+  const its = u.b.filter(b => b.id && (b.k === 'p' || b.k === 'h'));
+  if (!its.length) return toast('Nessun comma o punto numerato');
+  sheet(`<b>${u.kind === 'a' ? 'Art. ' + esc(u.n) : 'Allegato ' + esc(u.n)} – indice</b><div class="idxl" style="margin-top:8px">${its.map(b => {
+    const t = rt(b.r).replace(/^\s*(\d+(\.\d+)*\.?|[a-z]{1,2}(-?(bis|ter|quater))?\))\s*/i, '');
+    const sub = u.kind === 'a' ? b.id.split('-').length > 1 && !/^c\d+-(bis|ter|quater|quinquies|sexies|septies|octies)$/.test(b.id) : (b.id.match(/\./g) || []).length > 1;
+    return `<a href="#" class="${sub ? 'sub' : ''}" data-j="${b.id}"><span class="n">${esc(idLabel(b.id))}</span><span>${esc(t.slice(0, 80))}</span></a>`;
+  }).join('')}</div>`);
+  $('#shc').onclick = e => { const a = e.target.closest('[data-j]'); if (!a) return; e.preventDefault(); closeSheet(); setTimeout(() => jump(a.dataset.j), 60); };
+}
+// icona monocromatica bianca su quadrato colorato
+const GC = {articoli: '#0a84ff', allegati: '#5e5ce6', sopralluogo: '#30b158', interpelli: '#af52de', sospensione: '#ff3b30', formazione: '#ff9500', ateco: '#a2845e', impresa: '#30b0c7', preferiti: '#f5b800', impostazioni: '#8e8e93'};
+const gi = (n, sz) => `<span class="gi" style="--c:${GC[n]};--m:url(img/g/${n}.png)${sz ? ';--sz:' + sz + 'px' : ''}"></span>`;
+function emptyState(img, title, text, btn) { return `<div class="emp"><img src="img/ill/${img}.webp" alt=""><b>${title}</b><span>${text}</span>${btn || ''}</div>`; }
 function setTab(t) { document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t)); }
 $('#bk').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
 function sheet(html) { $('#shc').innerHTML = html; $('#sheet').classList.add('on'); }
@@ -606,7 +764,12 @@ function addRecent(f) { let a = LS.get('rec', []).filter(x => x.h !== f.h); a.un
 
 /* ---------------- router ---------------- */
 let lastScroll = {};
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => {
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const t = document.startViewTransition(() => route());
+    t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {});
+  } else route();
+});
 function route() {
   if (!D) return;
   closeSheet();
@@ -801,19 +964,27 @@ function vHome(v, q) {
 }
 function homeHTML() {
   const rec = LS.get('rec', []);
-  return `
-  <div class="hint">Cerca per riferimento (<b>18 1 d</b>, <b>art 71 c 4 lett a</b>, <b>all XVIII 2.1.5</b>) o per parola (<b>parapetto</b>, <b>DPI</b>, <b>notifica</b>).</div>
-  <div class="tiles">
-    <a class="tile" href="#/indice"><img class="i" src="img/articoli.png" alt=""><span><b>Articoli</b><small>Indice per Titolo e Capo</small></span></a>
-    <a class="tile" href="#/allegati"><img class="i" src="img/allegati.png" alt=""><span><b>Allegati</b><small>I – LI, tabelle e figure</small></span></a>
-    <a class="tile" href="#/sosp"><img class="i" src="img/sospensione.png" alt=""><span><b>Sospensione</b><small>Art. 14 e Allegato I</small></span></a>
-    <a class="tile" href="#/formazione"><img class="i" src="img/formazione.png" alt=""><span><b>Formazione</b><small>Accordo Stato-Regioni 2025</small></span></a>
-    <a class="tile" href="#/ateco"><img class="i" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>2025 e 2007, classe di rischio</small></span></a>
-    <a class="tile" href="#/impresa"><img class="i" src="img/impresa.png" alt=""><span><b>Cerca impresa</b><small>Ufficio Camerale, Registro Imprese</small></span></a>
-    <a class="tile" href="#/check"><img class="i" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo</b><small>Archivio e checklist per settore</small></span></a>
-    <a class="tile" href="#/pref"><img class="i" src="img/preferiti.png" alt=""><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
+  // "Continua": ultimo sopralluogo modificato e ultima consultazione
+  let cont = '';
+  const sp = spAll().sort((a, b) => (b.up || b.cr || 0) - (a.up || a.cr || 0))[0];
+  const C = CKD;
+  if (sp) {
+    let bar = '', sub = fmtISO(sp.data) + (sp.ind ? ' · ' + esc(sp.ind) : '');
+    if (C) { const its = ckVisibleItems(C, sp), n = its.length || 1, ok = its.filter(i => sp.s[i.id] === 'ok' || sp.s[i.id] === 'na').length, ko = its.filter(i => sp.s[i.id] === 'ko').length;
+      bar = `<div class="bar"><i style="width:${ok / n * 100}%;background:#30b158"></i><i style="width:${ko / n * 100}%;background:#ff3b30"></i></div>`; sub += ` · ${ok + ko}/${its.length}${ko ? ` · <b style="color:#ff3b30;display:inline">${ko} ✗</b>` : ''}`; }
+    cont += `<a class="cc" href="#/check/${sp.id}">${gi('sopralluogo', 44)}<span style="flex:1;min-width:0"><span class="k">Continua sopralluogo</span><b>${esc(sp.tit || 'Sopralluogo')}</b><small>${sub}</small>${bar}</span></a>`;
+  }
+  const last = rec.find(x => /^#\/(art|all|doc)\//.test(x.h));
+  if (last) cont += `<a class="cc" href="${last.h}">${gi(/^#\/all/.test(last.h) ? 'allegati' : /^#\/doc/.test(last.h) ? 'interpelli' : 'articoli', 44)}<span style="flex:1;min-width:0"><span class="k">Riprendi la lettura</span><b>${esc(last.l)}</b><small>${esc((last.s || '').slice(0, 70))}</small></span></a>`;
+  const app = (h, n, l) => `<a class="app" href="${h}">${gi(n)}<span>${l}</span></a>`;
+  return `${cont ? `<div class="cont">${cont}</div>` : ''}
+  <div class="grid3">
+    ${app('#/indice', 'articoli', 'Articoli')}${app('#/allegati', 'allegati', 'Allegati')}${app('#/check', 'sopralluogo', 'Sopralluoghi')}
+    ${app('#/docs', 'interpelli', 'Interpelli e circolari')}${app('#/sosp', 'sospensione', 'Sospensione')}${app('#/formazione', 'formazione', 'Formazione')}
+    ${app('#/ateco', 'ateco', 'Codici ATECO')}${app('#/impresa', 'impresa', 'Cerca impresa')}${app('#/pref', 'preferiti', 'Preferiti')}
   </div>
-  ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
+  <div class="hint">Cerca per riferimento (<b>18 1 d</b>, <b>art 71 c 4 lett a</b>, <b>all XVIII 2.1.5</b>) o per parola (<b>trabattello</b>, <b>DPI</b>, <b>notifica</b>).</div>
+  ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.slice(0, 6).map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
 }
 function parseRefQuery(q) {
   let s = norm(q).trim();
@@ -865,7 +1036,7 @@ function searchHTML(q) {
   const href = d => (d.u.kind === 'a' ? '#/art/' + d.u.n : '#/all/' + d.u.n) + (d.id ? '/' + d.id : '');
   const lab = d => (d.u.kind === 'a' ? 'Art. ' + d.u.n : 'All. ' + d.u.n) + (d.id && d.id[0] !== 'e' ? ', ' + idLabel(d.id) : '');
   const tot = res.T.length + res.P.length + res.S.length + res.X.length + res.D.length;
-  if (!tot) return html + '<div class="empty">Nessun risultato. Prova con un sinonimo o con meno parole.</div>';
+  if (!tot) return html + emptyState('lente', 'Nessun risultato', 'Prova con un sinonimo, con meno parole o con un riferimento (es. 18 1 d).');
   if (res.T.length) html += `<h2 class="sec">Titoli (${res.T.length})</h2><div class="list">${res.T.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.S.length) html += `<h2 class="sec">Sanzioni (${res.S.length})</h2><div class="list">${res.S.slice(0, 25).map(d => `<a class="res" href="#/art/${d.u.n}/${d.id}"><div class="r1"><span class="tag ${d.e.kind}">${d.e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(d.e.ref || 'Art. ' + d.u.n)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.P.length) html += `<h2 class="sec">Nel testo (${res.P.length})</h2><div class="list">${res.P.slice(0, 120).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)} <span class="small">· ${esc(d.u.t.slice(0, 50))}</span></div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}${res.P.length > 120 ? '<div class="row small">Mostrati i primi 120: affina la ricerca.</div>' : ''}</div>`;
@@ -951,7 +1122,7 @@ function vArt(v, n, id) {
   if (!u) { v.innerHTML = '<div class="empty">Articolo non trovato</div>'; return; }
   setTab('indice');
   const h = '#/art/' + u.n;
-  setHead('Art. ' + u.n, u.t, {back: true, fav: {h, l: 'Art. ' + u.n, s: u.t}});
+  setHead('Art. ' + u.n, u.t, {back: true, fav: {h, l: 'Art. ' + u.n, s: u.t}, idx: () => idxSheet(u)});
   addRecent({h, l: 'Art. ' + u.n, s: u.t});
   const all = (SMAP[u.n] || {})['*'] || [];
   const i = ORDER.indexOf(u.n);
@@ -962,6 +1133,7 @@ function vArt(v, n, id) {
     <div class="navpn">${prev ? `<a href="#/art/${prev}"><small>‹ Precedente</small>Art. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/art/${next}" style="text-align:right"><small>Successivo ›</small>Art. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
   wireUnit(v, u);
   fillAppx(u);
+  followUnit(v, u);
   if (id) jump(id);
 }
 function vAll(v, n, id) {
@@ -969,7 +1141,7 @@ function vAll(v, n, id) {
   if (!u) { v.innerHTML = '<div class="empty">Allegato non trovato</div>'; return; }
   setTab('allegati');
   const h = '#/all/' + u.n;
-  setHead('Allegato ' + u.n, u.t, {back: true, fav: {h, l: 'Allegato ' + u.n, s: u.t}});
+  setHead('Allegato ' + u.n, u.t, {back: true, fav: {h, l: 'Allegato ' + u.n, s: u.t}, idx: () => idxSheet(u)});
   addRecent({h, l: 'Allegato ' + u.n, s: u.t});
   const i = AORDER.indexOf(u.n);
   const prev = AORDER[i - 1], next = AORDER[i + 1];
@@ -977,6 +1149,7 @@ function vAll(v, n, id) {
     <div class="navpn">${prev ? `<a href="#/all/${prev}"><small>‹ Precedente</small>All. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/all/${next}" style="text-align:right"><small>Successivo ›</small>All. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
   wireUnit(v, u);
   fillAppx(u);
+  followUnit(v, u);
   if (id) jump(id);
 }
 function jump(id) {
@@ -1037,19 +1210,19 @@ function vPg(v, pn) {
 function vTools(v) {
   setTab('strumenti'); setHead('Strumenti', '');
   v.innerHTML = `<div class="list">
-    <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
-    <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
-    <a class="wi" href="#/impresa"><img class="lic" src="img/impresa.png" alt=""><span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
-    <a class="wi" href="#/docs"><img class="lic" src="img/interpelli.png" alt=""><span><b>Interpelli e circolari</b><small>Interpelli, circolari, lettere e note dell’appendice, collegati agli articoli</small></span></a>
-    <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
-    <a class="wi" href="#/ateco"><img class="lic" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
-    <a class="wi" href="#/pref"><img class="lic" src="img/preferiti.png" alt=""><span><b>Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></span></a>
-    <a class="wi" href="#/info"><img class="lic" src="img/impostazioni.png" alt=""><span><b>Impostazioni, legenda e fonti</b><small>Dimensione testo, tema, uso offline, aggiornamenti</small></span></a></div>`;
+    <a class="wi" href="#/check">${gi('sopralluogo')}<span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
+    <a class="wi" href="#/sosp">${gi('sospensione')}<span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
+    <a class="wi" href="#/impresa">${gi('impresa')}<span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
+    <a class="wi" href="#/docs">${gi('interpelli')}<span><b>Interpelli e circolari</b><small>Interpelli, circolari, lettere e note dell’appendice, collegati agli articoli</small></span></a>
+    <a class="wi" href="#/formazione">${gi('formazione')}<span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
+    <a class="wi" href="#/ateco">${gi('ateco')}<span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
+    <a class="wi" href="#/pref">${gi('preferiti')}<span><b>Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></span></a>
+    <a class="wi" href="#/info">${gi('impostazioni')}<span><b>Impostazioni, legenda e fonti</b><small>Dimensione testo, tema, uso offline, aggiornamenti</small></span></a></div>`;
 }
 function vPref(v) {
   setTab('strumenti'); setHead('Preferiti', '', {back: true});
   const f = LS.get('fav', []), r = LS.get('rec', []);
-  v.innerHTML = `<h2 class="sec">Preferiti</h2>${f.length ? `<div class="list">${f.map(x => `<a href="${x.h}">${esc(x.l)}<small>${esc(x.s || '')}</small></a>`).join('')}</div>` : '<div class="empty">Nessun preferito. Tocca ☆ in alto in un articolo, oppure tocca un comma e scegli "Aggiungi ai preferiti".</div>'}
+  v.innerHTML = `<h2 class="sec">Preferiti</h2>${f.length ? `<div class="list">${f.map(x => `<a href="${x.h}">${esc(x.l)}<small>${esc(x.s || '')}</small></a>`).join('')}</div>` : emptyState('stella', 'Nessun preferito', 'Tocca ☆ in alto in un articolo, oppure tocca un comma e scegli “Aggiungi ai preferiti”.')}
     <h2 class="sec">Recenti</h2>${r.length ? `<div class="list">${r.map(x => `<a href="${x.h}">${esc(x.l)}<small>${esc(x.s || '')}</small></a>`).join('')}</div><button class="chipb" id="clr">Svuota recenti</button>` : '<div class="empty">Nessuna consultazione recente</div>'}`;
   const c = $('#clr'); if (c) c.onclick = () => { LS.set('rec', []); vPref(v); };
 }
@@ -1121,6 +1294,9 @@ function vInfo(v) {
   v.innerHTML = `
   <div class="card"><b>Dimensione del testo</b><div class="filters" style="margin:8px 0 0;padding:0">${[90, 100, 115, 130, 145].map(x => `<button class="chipb ${s.fs === x ? 'on' : ''}" data-fs="${x}">${x}%</button>`).join('')}</div>
   <b style="display:block;margin-top:12px">Tema</b><div class="filters" style="margin:8px 0 0;padding:0">${[['auto', 'Automatico'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(x => `<button class="chipb ${s.th === x[0] ? 'on' : ''}" data-th="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+  <div class="card"><b>Evidenziazioni delle sanzioni</b><div class="filters" style="margin:8px 0 0;padding:0">${[['full', 'Piene (come nel PDF)'], ['soft', 'Discrete (sottolineate)']].map(x => `<button class="chipb ${(s.hl || 'full') === x[0] ? 'on' : ''}" data-hl="${x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="txt" style="margin-top:10px;font-size:.9rem;padding:10px 12px"><span class="hl-p">arresto o ammenda</span> · <span class="hl-m">sola ammenda</span> · <span class="hl-y">amministrativa</span></div></div>
+  <div class="card"><b>Presentazione</b><div class="small" style="margin-top:4px">Le schermate introduttive del primo avvio.</div><div class="btns"><button class="btn sec" id="onbb">Rivedi la presentazione</button></div></div>
   <div class="card"><b>Legenda dei colori</b> <span class="small">(dall'edizione)</span><div class="legend" style="margin-top:8px">
     <div><span class="sw hl-p"></span>Arresto o ammenda (pena alternativa)</div>
     <div><span class="sw hl-m"></span>Sola ammenda</div>
@@ -1132,6 +1308,8 @@ function vInfo(v) {
     App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Dati ATECO: ISTAT (CC BY 4.0). Accordo Stato-Regioni 17/04/2025: testo pubblicato in G.U. n. 119 del 24/05/2025.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione). PDF dei sopralluoghi: libreria jsPDF (licenza MIT). Interpelli, circolari, lettere circolari e note: dall’appendice del testo coordinato (stessa licenza CC BY-SA 4.0), estratti automaticamente.</div></div>`;
   v.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { s.fs = +b.dataset.fs; LS.set('set', s); applySettings(); vInfo(v); });
   v.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { s.th = b.dataset.th; LS.set('set', s); applySettings(); vInfo(v); });
+  v.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { s.hl = b.dataset.hl; LS.set('set', s); applySettings(); vInfo(v); });
+  $('#onbb').onclick = () => onboarding();
   offlineStatus();
   $('#upc').onclick = async () => {
     if (!('serviceWorker' in navigator)) return toast('Non supportato');
@@ -1147,7 +1325,7 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 9 + 18 + 136 + Object.keys(D.meta.pg).length;
+    const need = 9 + 25 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
@@ -1229,6 +1407,7 @@ async function vCheck(v, p, q) {
   const tk = ++RT; setTab('strumenti'); loading(v);
   let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) { setHead('Sopralluoghi', '', {back: true}); v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; } return; }
   if (tk !== RT) return;
+  CKD = C;
   ckMigrate(C);
   if (!p[1]) return vSpList(v, C);
   if (p[1] === 'nuovo') return vSpForm(v, C, null);
@@ -1248,7 +1427,7 @@ function vSpList(v, C) {
     return `<div class="swr" data-id="${sp.id}"><button class="swdel" data-del="${sp.id}">Elimina</button><a class="swc" href="#/check/${sp.id}"><b>${esc(sp.tit || 'Senza titolo')}</b><small>${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>${esc(S ? S.t : sp.set)} · ${done}/${its.length} valutate${ko ? ` · <b class="kored">${ko} non conformi</b>` : ''}</small></a></div>`;
   };
   v.innerHTML = `<div class="ckbar"><div><b>${a.length}</b> sopralluog${a.length === 1 ? 'o' : 'hi'}</div><div class="ckacts"><a class="btn pri" href="#/check/nuovo">+ Nuovo sopralluogo</a></div></div>
-    ${a.length ? `<div class="list swl">${a.map(row).join('')}</div><div class="hint">Scorri un sopralluogo verso sinistra per eliminarlo.</div>` : '<div class="empty">Nessun sopralluogo salvato.<br>Tocca “Nuovo sopralluogo” per iniziare.</div>'}
+    ${a.length ? `<div class="list swl">${a.map(row).join('')}</div><div class="hint">Scorri un sopralluogo verso sinistra per eliminarlo.</div>` : emptyState('checklist', 'Nessun sopralluogo', 'Crea il primo: scegli il settore e le lavorazioni presenti, poi segna le voci.', '<a class="btn pri" href="#/check/nuovo" style="padding:10px 18px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700">+ Nuovo sopralluogo</a>')}
     <div class="hint">Titolo, data, indirizzo, esiti e osservazioni restano sul telefono e non vengono inviati. Disinstallando l’app o cancellando i dati del sito l’archivio si perde: esporta ogni tanto una copia.</div>
     <h2 class="sec">Backup</h2><div class="ckshare"><button class="btn" id="bkexp" ${a.length ? '' : 'disabled'}>Esporta archivio</button><button class="btn" id="bkimp">Importa da file</button></div>
     <input type="file" id="bkfile" accept="application/json,.json" style="display:none">`;
@@ -1368,8 +1547,8 @@ function vSpCheck(v, C, sp, q) {
       ko = `<div class="ckko">${es.length ? es.map(e => `<a class="sb ${e.kind}" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)} <small>(${esc(e.dest.replace(/^Sanzioni\s*/i, ''))})</small></a>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
         <textarea data-note="${i.id}" rows="2" placeholder="Osservazioni (es. zona, macchina, lato). Evita nomi e dati personali.">${esc(sp.n[i.id] || '')}</textarea></div>`;
     }
-    return `<div class="ckit ${s}" id="ck-${i.id}"><div class="ckt">${esc(i.t)}</div><div class="ckrefs">${refs}</div>
-      <div class="ckbtn" data-id="${i.id}"><button data-v="ok" class="${s === 'ok' ? 'on' : ''}">✓ Conforme</button><button data-v="ko" class="${s === 'ko' ? 'on' : ''}">✗ Non conforme</button><button data-v="na" class="${s === 'na' ? 'on' : ''}">N.A.</button></div>${ko}</div>`;
+    return `<div class="ckit ${s}" id="ck-${i.id}" data-id="${i.id}"><div class="swbg"><span>✓ Conforme</span><span>✗ Non conforme</span></div><div class="ckin"><div class="ckt">${esc(i.t)}</div><div class="ckrefs">${refs}</div>
+      <div class="ckbtn" data-id="${i.id}"><button data-v="ok" class="${s === 'ok' ? 'on' : ''}">✓ Conforme</button><button data-v="ko" class="${s === 'ko' ? 'on' : ''}">✗ Non conforme</button><button data-v="na" class="${s === 'na' ? 'on' : ''}">N.A.</button></div>${ko}</div></div>`;
   };
   const show = i => f === 'tutte' || (f === 'da' && !sp.s[i.id]) || (f === 'ko' && sp.s[i.id] === 'ko');
   const open = LS.get('ckopen', {});
@@ -1380,17 +1559,37 @@ function vSpCheck(v, C, sp, q) {
       const all = m.subs.flatMap(s => s.i), its = all.filter(show); if (!its.length) return '';
       const k = all.filter(i => sp.s[i.id] === 'ko').length, d = all.filter(i => sp.s[i.id]).length;
       const isOpen = f !== 'tutte' || open[sp.id + m.id] === true;
-      return `<details class="cksec" data-m="${m.id}" ${isOpen ? 'open' : ''}><summary>${esc(m.t)}<span class="ckc">${d}/${all.length}${k ? ` · <b class="kored">${k} ✗</b>` : ''}</span></summary>
+      return `<details class="cksec" data-m="${m.id}" ${isOpen ? 'open' : ''}><summary><span class="ring" style="--ok:${(d - k) / all.length * 100}%;--ko:${(d) / all.length * 100}%"><i>${Math.round(d / all.length * 100)}</i></span><span style="flex:1">${esc(m.t)}</span><span class="ckc">${d}/${all.length}${k ? ` · <b class="kored">${k} ✗</b>` : ''}</span></summary>
         ${m.subs.map(s => { const si = s.i.filter(show); return si.length ? `<div class="cksub">${esc(s.t)}</div>${si.map(itemHTML).join('')}` : ''; }).join('')}</details>`;
     }).join('') || '<div class="empty">Nessuna voce in questo filtro.</div>'}
     <div class="hint">Per aggiungere o togliere lavorazioni tocca “Dati”. Tocca un riferimento per leggere la norma.</div>`;
+  const setV = (id, val, toggle) => {
+    const cur = spGet(sp.id);
+    if (toggle && cur.s[id] === val) delete cur.s[id]; else cur.s[id] = val;
+    spPut(cur); const y = window.scrollY; vSpCheck(v, C, cur, q); window.scrollTo(0, y);
+  };
   v.onclick = ev => {
     const b = ev.target.closest('.ckbtn button');
     if (!b) return;
-    const id = b.parentNode.dataset.id, val = b.dataset.v, cur = spGet(sp.id);
-    if (cur.s[id] === val) delete cur.s[id]; else cur.s[id] = val;
-    spPut(cur); const y = window.scrollY; vSpCheck(v, C, cur, q); window.scrollTo(0, y);
+    setV(b.parentNode.dataset.id, b.dataset.v, true);
   };
+  // scorrimento: verso destra = conforme, verso sinistra = non conforme
+  v.querySelectorAll('.ckit').forEach(it => {
+    const inn = it.querySelector('.ckin'); let x0 = 0, y0 = 0, dx = 0, mode = null;
+    it.addEventListener('touchstart', e => { if (e.target.closest('textarea,a,button')) { mode = 'x'; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = null; }, {passive: true});
+    it.addEventListener('touchmove', e => {
+      if (mode === 'x' || mode === 'v') return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+      if (!mode) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) * 1.3 ? 'h' : 'v'; if (mode === 'v') return; }
+      e.preventDefault(); dx = mx; inn.style.transition = 'none'; inn.style.transform = `translateX(${dx}px)`;
+      it.classList.toggle('swr-ok', dx > 0); it.classList.toggle('swr-ko', dx < 0); it.classList.toggle('swgo', Math.abs(dx) > 90);
+    }, {passive: false});
+    it.addEventListener('touchend', () => {
+      if (mode !== 'h') { mode = null; return; } mode = null;
+      inn.style.transition = 'transform .2s'; inn.style.transform = '';
+      if (Math.abs(dx) > 90) setTimeout(() => setV(it.dataset.id, dx > 0 ? 'ok' : 'ko', false), 120);
+      else it.classList.remove('swr-ok', 'swr-ko', 'swgo');
+    });
+  });
   v.oninput = ev => { const t = ev.target.closest('textarea[data-note]'); if (!t) return; const cur = spGet(sp.id); cur.n[t.dataset.note] = t.value; spPut(cur); };
   v.querySelectorAll('details.cksec').forEach(d => d.addEventListener('toggle', () => { if (f !== 'tutte') return; const o = LS.get('ckopen', {}); o[sp.id + d.dataset.m] = d.open; LS.set('ckopen', o); }));
 }
@@ -1424,8 +1623,28 @@ function vSpSum(v, C, sp) {
       ${es.length ? es.map(e => `<div class="ent"><div class="ln"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> <small>${esc(e.dest.replace(/^Sanzioni\s*/i, ''))}</small></div><div class="ln">${esc(eplain(e))}</div>${calcLines(e)}<a class="small" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">Vai al riquadro ›</a></div>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
       ${omo(x)}</section>`;
   }).join('');
+  // cruscotto per destinatario: somme indicative (¼ del massimo per le penali, misura ridotta per le amministrative)
+  const DB = {};
+  for (const x of list) {
+    const es = [...new Set(x.items.flatMap(i => ckEntriesFor(i, x.p)))];
+    const byD = {};
+    es.forEach(e => { const tg = destTags(e.dest)[0]; (byD[tg] = byD[tg] || []).push(e); });
+    for (const [tg, arr] of Object.entries(byD)) {
+      const d = (DB[tg] = DB[tg] || {n: 0, P: 0, A: 0, sp: 0, sa: 0, und: 0});
+      d.n++; if (arr.some(e => e.kind === 'P')) d.P++; else d.A++;
+      if (arr.length > 1) { d.und++; continue; }
+      const e = arr[0]; const a = e.am.a.find(z => z.k === e.kind) || e.am.a[0]; if (!a) { d.und++; continue; }
+      if (a.k === 'P') d.sp += r2(a.max / 4); else { const tr = r2(a.max / 3), dm = a.min != null ? r2(a.min * 2) : null; d.sa += dm != null ? Math.min(tr, dm) : tr; }
+    }
+  }
+  const dlab = t => (DESTS.find(d => d[0] === t) || [0, 'Altri destinatari'])[1];
+  const dash = `<div class="dash"><div class="dk"><div><b>${list.length}</b><small>violazioni</small></div><div><b style="color:#d12d4a">${nP}</b><small>penali</small></div><div><b style="color:#b07d00">${nA}</b><small>amministrative</small></div></div>
+    ${Object.entries(DB).map(([t, d]) => `<div class="dd"><div class="ddh"><b>${esc(dlab(t))}</b><span>${d.n} violazion${d.n === 1 ? 'e' : 'i'} · ${d.P} pen. · ${d.A} amm.</span></div>
+      <div class="dds">${d.sp ? `<span>Prescrizioni (¼ max): <b>${eur(r2(d.sp))}</b></span>` : ''}${d.sa ? `<span>Misure ridotte: <b>${eur(r2(d.sa))}</b></span>` : ''}${d.und ? `<span class="small">${d.und} da definire (più riquadri possibili)</span>` : ''}</div></div>`).join('')}
+    <div class="small" style="padding:8px 14px 10px">Somme indicative, per ciascun destinatario: verificare riquadro e importi applicabili.</div></div>`;
   v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> violazioni · ${nP} penali · ${nA} amministrative</div><div class="ckacts"><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
     <div class="ckshare"><button class="btn pri" id="ckpdf">PDF</button><button class="btn" id="ckshare">Condividi testo</button><button class="btn" id="ckcopy">Copia testo</button></div>
+    ${dash}
     <div class="hint">${esc(sp.tit || '')} · ${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Se un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
   v.onclick = async ev => {
     const id = ev.target.id;
@@ -1574,7 +1793,7 @@ async function vDocs(v, q) {
   const draw = () => {
     const f = norm(st.f).trim().split(/\s+/).filter(Boolean);
     const L = A.list.filter(d => d.s === st.t && (!f.length || f.every(w => norm(d.t + ' ' + d.o + ' ' + d.a.map(a => 'art ' + a).join(' ')).includes(w)))).sort((x, y) => y.id.localeCompare(x.id));
-    $('#dl').innerHTML = L.length ? `<div class="list">${L.map(docRow).join('')}</div>` : '<div class="empty">Nessun documento.</div>';
+    $('#dl').innerHTML = L.length ? `<div class="list">${L.map(docRow).join('')}</div>` : emptyState('documenti', 'Nessun documento', 'Cambia filtro o scheda.');
   };
   v.innerHTML = `<div class="seg ckf" style="margin:0 0 10px">${[['I', 'Interpelli'], ['C', 'Circolari'], ['L', 'Lettere e note']].map(([k, l]) => `<a href="#" data-t="${k}" class="${st.t === k ? 'on' : ''}">${l} (${A.list.filter(d => d.s === k).length})</a>`).join('')}</div>
     <div class="srch"><input id="df" placeholder="Filtra: parola o numero di articolo" value="${esc(st.f)}"></div><div id="dl"></div>`;
@@ -1654,6 +1873,30 @@ async function shareOrDownload(blob, name, title) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+
+/* ---------------- presentazione al primo avvio ---------------- */
+function onboarding() {
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const S = [
+    ['libro', 'Il D.Lgs. 81/2008 in tasca', 'Testo coordinato completo, con tutti gli allegati, tabelle e figure. Funziona anche <b>senza rete</b>.'],
+    ['lente', 'Trova subito quello che serve', 'Cerca per riferimento — <code>18 1 d</code>, <code>all XVIII 2.1.5</code> — o con parole da cantiere come <code>trabattello</code>, <code>sottoponte</code>, <code>cartellino</code>.'],
+    ['cantiere', 'Sanzioni e chiarimenti nel testo', 'Ogni comma mostra se è sanzionato e l’importo per la prescrizione. In fondo trovi chi lo cita e gli interpelli e le circolari collegati.'],
+    ['checklist', 'Sopralluoghi guidati', 'Checklist per settore con le sole lavorazioni presenti: scorri a destra per <b>conforme</b>, a sinistra per <b>non conforme</b>. Riepilogo in PDF da condividere.'],
+    ['telefono', standalone ? 'Tutto resta sul telefono' : 'Aggiungila alla schermata Home', standalone ? 'Sopralluoghi e preferiti non escono dal telefono: esporta ogni tanto un backup. Gli aggiornamenti arrivano da soli.' : 'In Safari tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>: l’app si apre a tutto schermo e funziona offline.'],
+  ];
+  const o = document.createElement('div'); o.id = 'onb';
+  o.innerHTML = `<div class="sl">${S.map(x => `<div class="s"><img src="img/ill/${x[0]}.webp" alt=""><h2>${x[1]}</h2><p>${x[2]}</p></div>`).join('')}</div>
+    <div class="dots">${S.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <div class="bt"><button class="skip">Salta</button><button class="go">Avanti</button></div>`;
+  document.body.appendChild(o);
+  const sl = o.querySelector('.sl'), dots = [...o.querySelectorAll('.dots i')], go = o.querySelector('.go');
+  const idx = () => Math.round(sl.scrollLeft / sl.clientWidth);
+  const end = () => { LS.set('onb', true); o.style.transition = 'opacity .3s'; o.style.opacity = '0'; setTimeout(() => o.remove(), 300); };
+  sl.addEventListener('scroll', () => { const i = idx(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); go.textContent = i === S.length - 1 ? 'Inizia' : 'Avanti'; }, {passive: true});
+  go.onclick = () => { const i = idx(); if (i >= S.length - 1) end(); else sl.scrollTo({left: (i + 1) * sl.clientWidth, behavior: 'smooth'}); };
+  o.querySelector('.skip').onclick = end;
 }
 
 /* ---------------- lazy data (formazione, ateco) ---------------- */
@@ -1867,12 +2110,15 @@ async function boot() {
     prep();
     route();
     setTimeout(() => appIndex().catch(() => {}), 400);   // interpelli/circolari anche nella ricerca
+    lazy('checklist').then(c => { CKD = c; if ((location.hash || '#/') === '#/' && $('#qr') && !$('#qi').value) $('#qr').innerHTML = homeHTML(); }).catch(() => {});
+    const spl = $('#splash'); setTimeout(() => { spl.classList.add('off'); setTimeout(() => spl.remove(), 500); if (!LS.get('onb', false)) onboarding(); }, 450);
     // dopo un aggiornamento automatico: torna dove si era e avvisa
     try {
       const r = JSON.parse(sessionStorage.getItem('tu81.resume') || 'null'); sessionStorage.removeItem('tu81.resume');
       if (r) { if (r.h === location.hash) setTimeout(() => window.scrollTo(0, r.y), 120); if (r.v !== APPV) setTimeout(() => toast('App aggiornata alla versione ' + APPV), 300); }
     } catch (e) {}
   } catch (e) {
+    const spl = $('#splash'); if (spl) spl.classList.add('off');
     $('#view').innerHTML = '<div class="empty">Impossibile caricare i dati. Apri l\'app una volta con la connessione attiva.</div>';
   }
 }
