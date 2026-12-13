@@ -165,6 +165,15 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .empty{color:var(--tx2);text-align:center;padding:30px 10px}
 .small{font-size:.8rem;color:var(--tx2)}
 .load{padding:60px 20px;text-align:center;color:var(--tx2)}
+.rel{margin:0 14px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.rel>summary{padding:11px 14px;font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
+.rel>summary::-webkit-details-marker{display:none}
+.rel>summary::after{content:'›';float:right;transition:transform .2s;opacity:.5}
+.rel[open]>summary::after{transform:rotate(90deg)}
+.relit{display:block;padding:9px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.relit .sb{display:inline-block;margin:0 0 4px}
+.relt{display:block;font-size:.82rem;color:var(--tx2);line-height:1.35}
+.relnote{padding:9px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--tx2)}
 </style>
 </head>
 <body>
@@ -182,7 +191,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.2.1';
+const APPV = '1.3.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -327,6 +336,79 @@ function prep() {
     });
   }
   DOCS = docs;
+  buildAnnexSanz();
+}
+
+
+/* ---------------- sanctions linked to annexes ---------------- */
+const ASANZ = {}, AMAP = {};
+const OMO = {IV: ['68', 'c2'], V: ['87', 'c5'], VI: ['87', 'c6']};
+function annexRe(n) { return new RegExp('allegat[oi]\\s+' + n.replace(/-/g, '[\\s-]*') + '(?![IVXL\\w-])', 'i'); }
+function buildAnnexSanz() {
+  for (const a of D.alls) {
+    const re = annexRe(a.n), seen = new Set(), list = [];
+    const add = (e, via) => { const k = e.u.n + '|' + e.bi + '|' + e.ei; if (seen.has(k)) return; seen.add(k); list.push({e, via}); };
+    for (const e of SANZ) if (re.test(e.raw)) add(e, 'box');
+    for (const u of D.arts) {
+      const m = SMAP[u.n]; if (!m) continue;
+      for (const b of u.b) {
+        if (b.k !== 'p' || !b.id || !re.test(rt(b.r))) continue;
+        const co = 'c' + commaOf(b.id);
+        for (const e of (m[b.id] || m[co] || (Object.keys(m).every(k => k === '*') ? m['*'] : []))) add(e, b.id);
+      }
+    }
+    list.sort((x, y) => (parseInt(x.e.u.n) - parseInt(y.e.u.n)) || (x.e.bi - y.e.bi) || (x.e.ei - y.e.ei));
+    if (list.length) ASANZ[a.n] = list;
+  }
+  // point-level badges: "limitatamente ai punti ... dell'allegato V, parte II"
+  const RP = /limitatamente ai punti\s+([\d.,\se]+?)\s*,?\s*dell[’']\s*allegato\s+([IVXL]+)(\s*,?\s*parte\s+(II|I)\b)?/ig;
+  const RO = /limitatamente ai punti dell[’']\s*allegato\s+([IVXL]+)(\s*,?\s*parte\s+(II|I)\b)?\s*,?\s*diversi/i;
+  for (const e of SANZ) {
+    let m; RP.lastIndex = 0;
+    while ((m = RP.exec(e.raw))) {
+      const u = ALL[m[2].toUpperCase()]; if (!u) continue;
+      const sc = m[4] === 'II' && u.b.some(b => b.id && b.id.startsWith('pII-')) ? 'II-' : '';
+      const mp = (AMAP[u.n] = AMAP[u.n] || {});
+      for (const p of m[1].split(/[,\s]+|\be\b/).map(x => x.replace(/\.$/, '')).filter(x => /^\d+(\.\d+)*$/.test(x))) {
+        const id = 'p' + sc + p; if (findBlock(u, id)) (mp[id] = mp[id] || []).push(e);
+      }
+    }
+    if ((m = e.raw.match(RO))) {
+      const u = ALL[m[1].toUpperCase()]; if (!u) continue;
+      const sc = m[3] === 'II' && u.b.some(b => b.id && b.id.startsWith('pII-')) ? 'II-' : '';
+      (u.rest = u.rest || []).push({e, sc});
+    }
+  }
+  for (const u of D.alls) {
+    if (!u.rest) continue;
+    const mp = (AMAP[u.n] = AMAP[u.n] || {});
+    const ids = u.b.filter(b => b.id).map(b => b.id);
+    for (const {e, sc} of u.rest) {
+      const inScope = ids.filter(id => sc ? id.startsWith('p' + sc) : !id.includes('-'));
+      for (const id of inScope) {
+        if (inScope.some(j => j.startsWith(id + '.'))) continue;          // only leaf points
+        if ((mp[id] || []).some(x => x.kind === 'P')) continue;           // already penal
+        (mp[id] = mp[id] || []).push(e);
+      }
+    }
+  }
+}
+function annexSanzCard(u) {
+  const list = ASANZ[u.n]; if (!list) return '';
+  const om = OMO[u.n]; let omh = '';
+  if (om && ART[om[0]]) { const b = findBlock(ART[om[0]], om[1]); if (b && /categori[ae] omogene/i.test(rt(b.r))) omh = `<div class="relnote">Più violazioni della stessa categoria omogenea di requisiti: <a href="#/art/${om[0]}/${om[1]}">art. ${om[0]}, co. ${om[1].slice(1)}</a> (unica violazione).</div>`; }
+  const pts = AMAP[u.n] ? `<div class="relnote">I punti dell'allegato riportano il proprio badge ⚖ (penale o amministrativa).</div>` : '';
+  const items = list.map(({e, via}) => {
+    const plain = e.l.map(l => l.filter(x => !/s/.test(x[1] || '')).map(x => x[0]).join('')).join(' ').replace(/\s+/g, ' ').trim();
+    let head = plain.split(/:\s/)[0];
+    if (via !== 'box') {
+      const co = commaOf(via), le = via.slice(co.length + 2);
+      const pr = 'Precetto: art. ' + e.tgt + ', co. ' + co.replace('-', '-') + (le ? ', lett. ' + le.replace('-', ' ') + ')' : '');
+      head = /^Art\.?\s*[\w-]+$/i.test(head) ? pr : pr + ' — ' + head;
+    }
+    return `<a class="relit" href="#" data-goe="${e.u.n}|${e.bi}|${e.ei}"><span class="sb ${e.kind}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)}</span><span class="relt">${esc(head.length > 260 ? head.slice(0, 257) + '…' : head)}</span></a>`;
+  }).join('');
+  return `<details class="rel" open><summary>Sanzioni collegate (${list.length})</summary>${items}${omh}${pts}</details>`;
 }
 
 /* ---------------- link resolution inside text ---------------- */
@@ -341,11 +423,18 @@ function target(art, co, le) {
   if (le) { const lid = cid + '-' + le.replace(/\s+/, '-').toLowerCase(); if (findBlock(u, lid)) return '#/art/' + art + '/' + lid; }
   return '#/art/' + art + '/' + cid;
 }
-function annexTarget(n, pt) {
+function annexTarget(n, pt, sc) {
   const u = ALL[String(n).toUpperCase()]; if (!u) return null;
-  if (pt) { let id = 'p' + pt.replace(/\.$/, ''); while (id && !findBlock(u, id) && id.includes('.')) id = id.slice(0, id.lastIndexOf('.')); if (findBlock(u, id)) return '#/all/' + u.n + '/' + id; }
+  if (pt) {
+    for (const pre of sc ? [sc, ''] : ['']) {
+      let id = 'p' + pre + pt.replace(/\.$/, '');
+      while (!findBlock(u, id) && id.includes('.')) id = id.slice(0, id.lastIndexOf('.'));
+      if (findBlock(u, id)) return '#/all/' + u.n + '/' + id;
+    }
+  }
   return '#/all/' + u.n;
 }
+function parteOf(s) { const m = s.match(/parte\s+(II|I)\b/i); return m ? (m[1].toUpperCase() === 'II' ? 'II-' : '') : null; }
 function resolveLink(t, ctx, adjacent) {
   const s = t.trim().replace(/\s+/g, ' ');
   const L = adjacent ? ctx.last : null;
@@ -353,18 +442,18 @@ function resolveLink(t, ctx, adjacent) {
   if ((m = s.match(/^(?:all\.?|allegat[oi])\s+([IVXL]+|3A|3B)(?:[\s-]*(bis|ter))?\b(?:,?\s*(?:punt[oi])\s*(\d+(?:\.\d+)*))?/i))) {
     const n = m[1].toUpperCase() + (m[2] ? '-' + m[2].toLowerCase() : '');
     ctx.last = ALL[n.toUpperCase()] ? {all: n} : null;
-    return annexTarget(n, m[3]);
+    return annexTarget(n, m[3], parteOf(s));
   }
   if (/^presente articolo/i.test(s)) return ctx.art ? '#/art/' + ctx.art : null;
   if (/^presente comma/i.test(s)) return ctx.art && ctx.co ? target(ctx.art, ctx.co) : null;
   if (/^presente allegato/i.test(s)) return ctx.all ? '#/all/' + ctx.all : null;
   if ((m = s.match(/^punt[oi]\s+(\d+(?:\.\d+)*)/i))) {
     const an = (L && L.all) || ctx.all; if (!an) return null;
-    return annexTarget(an, m[1]);
+    const p = parteOf(s); return annexTarget(an, m[1], p != null ? p : (an === ctx.all ? ctx.sc : ''));
   }
   if ((m = s.match(/^(\d+(?:\.\d+)+)\.?$/))) {           // bare annex point "1.4.3"
     const an = (L && L.all) || ctx.all; if (!an) return null;
-    return annexTarget(an, m[1]);
+    return annexTarget(an, m[1], an === ctx.all ? ctx.sc : '');
   }
   if ((m = s.match(new RegExp('^(?:art\\.?|articol[oi])\\s*' + NUMS, 'i')))) {
     if (EXT.test(s.slice(m[0].length)) && !/presente decreto/i.test(s)) { ctx.last = null; return null; }
@@ -613,11 +702,12 @@ function renderBlocks(u) {
   let h = '<div class="txt">', inTxt = true;
   const openTxt = () => { if (!inTxt) { h += '<div class="txt">'; inTxt = true; } };
   const closeTxt = () => { if (inTxt) { h += '</div>'; inTxt = false; } };
-  const smap = u.kind === 'a' ? (SMAP[u.n] || {}) : {};
+  const smap = u.kind === 'a' ? (SMAP[u.n] || {}) : (AMAP[u.n] || {});
   for (const b of u.b) {
     if (b.k === 'p' || b.k === 'h') {
       openTxt();
       if (b.id && b.id[0] === 'c') ctx.co = commaOf(b.id);
+      if (u.kind === 'l' && b.id) { const ms = b.id.match(/^p(.+-)/); ctx.sc = ms ? ms[1] : ''; }
       const body = R(b.r, ctx);
       let badges = '';
       if (b.id && smap[b.id]) badges = `<div class="sbs">${smap[b.id].map(e => `<a class="sb ${e.kind}" href="#" data-goe="${e.u.n}|${e.bi}|${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)}${e.u.n !== u.n ? ' (art. ' + e.u.n + ')' : ''}</a>`).join('')}</div>`;
@@ -685,7 +775,7 @@ function vAll(v, n, id) {
   addRecent({h, l: 'Allegato ' + u.n, s: u.t});
   const i = AORDER.indexOf(u.n);
   const prev = AORDER[i - 1], next = AORDER[i + 1];
-  v.innerHTML = `<div class="uhead"><div class="path">Allegati al D.Lgs. 81/2008</div><h1>Allegato ${esc(u.n)} – ${esc(u.t)}</h1></div>${renderBlocks(u)}
+  v.innerHTML = `<div class="uhead"><div class="path">Allegati al D.Lgs. 81/2008</div><h1>Allegato ${esc(u.n)} – ${esc(u.t)}</h1></div>${annexSanzCard(u)}${renderBlocks(u)}
     <div class="navpn">${prev ? `<a href="#/all/${prev}"><small>‹ Precedente</small>All. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/all/${next}" style="text-align:right"><small>Successivo ›</small>All. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
   wireUnit(v, u);
   if (id) jump(id);
@@ -1150,8 +1240,8 @@ if ('serviceWorker' in navigator) {
       w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
     });
   });
-  let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+  let reloading = false; const hadCtrl = !!navigator.serviceWorker.controller;   // first install: no reload needed
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloading) { reloading = true; location.reload(); } });
 }
 </script>
 </body>

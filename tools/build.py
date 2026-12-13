@@ -12,7 +12,7 @@ RE_TIT = re.compile(r'^(TITOLO|CAPO|SEZIONE)\s+([IVXL]+' + SUF + r')\b\s*[-–]?
 RE_COMMA = re.compile(r'^(\d+' + SUF + r')\.\s')
 RE_LETT = re.compile(r'^([a-z]{1,2}' + SUF + r')\)\s')
 RE_NUM = re.compile(r'^(\d+' + SUF + r')\)\s')
-RE_PUNTO = re.compile(r'^(\d+(?:\.\d+)+)\.?\s')
+RE_PUNTO = re.compile(r'^(\d+(?:\.\d+)+)\.?(?:\s|$)')
 RE_BUL = re.compile(r'^[•▪\-–]\s')
 AUXLAB = re.compile(r'^(Richiami|INTERPELLI|CIRCOLARI|LETTERE CIRCOLARI|DECRETI|DOCUMENTI TECNICI|ALTRI PROVVEDIMENTI|LINK ESTERNI|Note all|Note al|Avvertenza)')
 
@@ -286,7 +286,16 @@ def assign_ids(units, sec):
     for u in units:
         comma = None
         xs = sorted(set(round(b['x0']) for b in u['b'] if b['k'] == 'p'))
+        scope = ''; nscope = 0
         for b in u['b']:
+            if sec == 'A' and b['k'] == 'h':
+                ht = runs_text(b['r']).strip()
+                ms = re.match(r'^(?:PARTE|Parte)\s+([IVX]+)\b', ht) or re.match(r'^Allegato\s+([IVXL]+\.\d+)', ht)
+                if ms:
+                    nscope += 1
+                    scope = '' if (nscope == 1 and ht.upper().startswith('PARTE')) else ms.group(1) + '-'
+                if b.get('id'): b['id'] = 'p' + scope + b['id'][1:]
+                continue
             if b['k'] != 'p': continue
             t = runs_text(b['r'])
             if sec == 'D':
@@ -306,10 +315,10 @@ def assign_ids(units, sec):
             else:
                 m = RE_PUNTO.match(t)
                 if m:
-                    b['id'] = 'p' + m.group(1); b['lv'] = 0
+                    b['id'] = 'p' + scope + m.group(1); b['lv'] = 0
                 else:
                     m = RE_COMMA.match(t)
-                    if m and b['x0'] < 47: b['id'] = 'p' + m.group(1); b['lv'] = 0
+                    if m and b['x0'] < 47: b['id'] = 'p' + scope + m.group(1); b['lv'] = 0
                     else:
                         b['lv'] = 0 if b['x0'] < 47 else 1
         for b in u['b']:

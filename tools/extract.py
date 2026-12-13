@@ -81,7 +81,16 @@ def page_items(pg, pn, section):
     # chars
     items = []
     lines = []
+    # running header of the annexes can span several 8pt uppercase lines below y=52 (e.g. Allegato V)
+    hdr = {}
     for ch in pg.chars:
+        if 52 <= ch['top'] < 76 and abs(ch['size'] - 8) < 0.4: hdr.setdefault(round(ch['top']), []).append(ch)
+    drop = set()
+    for k, cs in hdr.items():
+        t = ''.join(c['text'] for c in sorted(cs, key=lambda c: c['x0']))
+        if t.strip() and t == t.upper(): drop.update(id(c) for c in cs)
+    for ch in pg.chars:
+        if id(ch) in drop: continue
         top = ch['top']
         if top < 52 or top > 786: continue
         cx = (ch['x0']+ch['x1'])/2; cy = (ch['top']+ch['bottom'])/2
