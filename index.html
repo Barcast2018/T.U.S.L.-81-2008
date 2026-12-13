@@ -255,6 +255,8 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .cit .ckrefs{margin:6px 0 0}
 .nl{font-weight:800;color:var(--blue);letter-spacing:.01em}
 .tag.dtN{background:#0b3155}
+.nrm p.nn{font-size:.78rem;color:var(--tx2);border-left:2px solid var(--line);padding-left:8px}
+.tag.dtQ{background:#3a6ea5}
 .yh{display:flex;align-items:baseline;gap:8px}.yh span{font-size:.75rem;color:var(--tx2);font-weight:600}
 .doc h3.dh{font-size:.98rem;margin:16px 0 6px;color:var(--blue)}
 .tag.dtI{background:#3d5a99}.tag.dtC{background:#2e7d5b}.tag.dtL{background:#7a5c2e}
@@ -275,6 +277,9 @@ header#top .t1{display:block;-webkit-line-clamp:unset;max-height:2.5em;overflow:
 /* nessun contenuto può allargare la pagina oltre lo schermo */
 html,body{max-width:100%;overflow-x:hidden}
 main{overflow-x:clip;max-width:100%}
+#view{transition:transform .18s ease-out}
+#swp{position:fixed;top:45%;z-index:60;background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.18);padding:10px 14px;border-radius:22px;font-weight:700;font-size:.9rem;pointer-events:none;transition:background .15s,color .15s,transform .15s}
+#swp.r{right:12px}#swp.l{left:12px}#swp.go{background:var(--blue);color:#fff;transform:scale(1.06)}
 .cred{display:flex;align-items:center;gap:14px}.cred img{width:54px;height:54px;border-radius:13px;flex:none}.cred b{display:block;font-size:1.15rem;margin:1px 0}.cred .small{display:block}
 .out.wrap .row b{white-space:normal;overflow-wrap:anywhere}
 .out.wrap .row span{flex:none}
@@ -392,7 +397,7 @@ details[open]>*:not(summary){animation:dropin .22s ease}
 <div id="splash"><img src="icons/icon-512.png" alt=""><b>Testo Unico Sulla<br>Sicurezza Sul Lavoro</b><small>D.Lgs. 81/2008 · ed. ottobre 2026</small></div>
 <script>
 'use strict';
-const APPV = '1.9.0';
+const APPV = '1.10.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -765,7 +770,7 @@ function idxSheet(u) {
   $('#shc').onclick = e => { const a = e.target.closest('[data-j]'); if (!a) return; e.preventDefault(); closeSheet(); setTimeout(() => jump(a.dataset.j), 60); };
 }
 // icona monocromatica bianca su quadrato colorato
-const GC = {articoli: '#0a84ff', allegati: '#5e5ce6', sopralluogo: '#30b158', interpelli: '#af52de', sospensione: '#ff3b30', formazione: '#ff9500', ateco: '#a2845e', impresa: '#30b0c7', preferiti: '#f5b800', impostazioni: '#8e8e93'};
+const GC = {norme: '#3a6ea5', articoli: '#0a84ff', allegati: '#5e5ce6', sopralluogo: '#30b158', interpelli: '#af52de', sospensione: '#ff3b30', formazione: '#ff9500', ateco: '#a2845e', impresa: '#30b0c7', preferiti: '#f5b800', impostazioni: '#8e8e93'};
 const gi = (n, sz) => `<span class="gi" style="--c:${GC[n]};--m:url(img/g/${n}.png)${sz ? ';--sz:' + sz + 'px' : ''}"></span>`;
 function emptyState(img, title, text, btn) { return `<div class="emp"><img src="img/ill/${img}.webp" alt=""><b>${title}</b><span>${text}</span>${btn || ''}</div>`; }
 let CURTAB = '', PENDY = null, BACKNAV = false, RESTORING = false;
@@ -819,9 +824,42 @@ window.addEventListener('hashchange', () => {
     t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {});
   } else route();
 });
+/* scorrimento orizzontale tra articoli/allegati: trascina verso sinistra per il successivo, verso destra per il precedente */
+let SWIPE = null;
+(() => {
+  let x0 = 0, y0 = 0, dx = 0, mode = null, pill = null;
+  const end = () => { if (pill) { pill.remove(); pill = null; } $('#view').style.transform = ''; };
+  document.addEventListener('touchstart', e => {
+    mode = null; dx = 0;
+    if (!SWIPE || e.touches.length > 1 || $('#sheet').classList.contains('on')) return;
+    const t = e.touches[0];
+    if (t.clientX < 24 || t.clientX > innerWidth - 24 || (e.target.closest && e.target.closest('.tbw,.filters,.seg,input,textarea,header,nav,#sheet'))) { mode = 'x'; return; }
+    x0 = t.clientX; y0 = t.clientY;
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!SWIPE || mode === 'x' || mode === 'v') return;
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!mode) { if (Math.abs(mx) < 12 && Math.abs(my) < 12) return; mode = Math.abs(mx) > Math.abs(my) * 1.6 ? 'h' : 'v'; if (mode === 'v') return; }
+    if (window.getSelection && String(window.getSelection())) { mode = 'x'; return; }
+    const tgt = mx < 0 ? SWIPE.n : SWIPE.p; dx = mx;
+    $('#view').style.transform = `translateX(${Math.max(-60, Math.min(60, mx / 3))}px)`;
+    if (!tgt) { if (pill) pill.style.opacity = 0; return; }
+    if (!pill) { pill = document.createElement('div'); pill.id = 'swp'; document.body.appendChild(pill); }
+    pill.textContent = mx < 0 ? tgt[1] + ' ›' : '‹ ' + tgt[1];
+    pill.className = (mx < 0 ? 'r' : 'l') + (Math.abs(mx) > 90 ? ' go' : '');
+    pill.style.opacity = Math.min(1, Math.abs(mx) / 70);
+  }, {passive: true});
+  document.addEventListener('touchend', () => {
+    if (mode !== 'h' || !SWIPE) { end(); mode = null; return; }
+    const tgt = dx < 0 ? SWIPE.n : SWIPE.p; end(); mode = null;
+    if (tgt && Math.abs(dx) > 90) location.replace(tgt[0]);   // sostituisce: "indietro" riporta da dove eri partito
+  }, {passive: true});
+  document.addEventListener('touchcancel', () => { end(); mode = null; }, {passive: true});
+})();
 function route() {
   if (!D) return;
   closeSheet();
+  SWIPE = null;
   const h = location.hash || '#/';
   let wantY = PENDY; PENDY = null;
   if (BACKNAV) { BACKNAV = false; if (wantY == null && SCR[h] != null) wantY = SCR[h]; }
@@ -854,6 +892,8 @@ function route() {
       case 'impresa': return vImpresa(v);
       case 'doc': return vDoc(v, p[1]);
       case 'docs': return vDocs(v, q);
+      case 'norme': return vNorme(v, q);
+      case 'norma': return vNorma(v, p[1], p[2]);
       case 'sanzioni': case 'calc': location.replace('#/'); return;   // sezioni rimosse
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
@@ -1090,14 +1130,17 @@ function searchHTML(q) {
     else if (d.k === 'D' && DOCTXT && DOCTXT[d.d.id] && groups.every(g => g.some(a => d.t.includes(a) || DOCTXT[d.d.id].includes(a)))) inBody.push(d);
   }
   res.D.push(...inBody.map(d => ({...d, body: 1})));
+  const NA = NIDX ? NIDX.A.filter(x => groups.every(g => g.some(a => x.t.includes(a)))) : [];
+  const NS = NIDX ? NIDX.S.filter(x => groups.every(g => g.some(a => x.t.includes(a)))) : [];
   const href = d => (d.u.kind === 'a' ? '#/art/' + d.u.n : '#/all/' + d.u.n) + (d.id ? '/' + d.id : '');
   const lab = d => (d.u.kind === 'a' ? 'Art. ' + d.u.n : 'All. ' + d.u.n) + (d.id && d.id[0] !== 'e' ? ', ' + idLabel(d.id) : '');
-  const tot = res.T.length + res.P.length + res.S.length + res.X.length + res.D.length;
+  const tot = res.T.length + res.P.length + res.S.length + res.X.length + res.D.length + NA.length + NS.length;
   if (!tot) return html + emptyState('lente', 'Nessun risultato', 'Prova con un sinonimo, con meno parole o con un riferimento (es. 18 1 d).');
   if (res.T.length) html += `<h2 class="sec">Titoli (${res.T.length})</h2><div class="list">${res.T.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.S.length) html += `<h2 class="sec">Sanzioni (${res.S.length})</h2><div class="list">${res.S.slice(0, 25).map(d => `<a class="res" href="#/art/${d.u.n}/${d.id}"><div class="r1"><span class="tag ${d.e.kind}">${d.e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(d.e.ref || 'Art. ' + d.u.n)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.P.length) html += `<h2 class="sec">Nel testo (${res.P.length})</h2><div class="list">${res.P.slice(0, 120).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)} <span class="small">· ${esc(d.u.t.slice(0, 50))}</span></div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}${res.P.length > 120 ? '<div class="row small">Mostrati i primi 120: affina la ricerca.</div>' : ''}</div>`;
   if (res.D.length) html += `<h2 class="sec">Interpelli e circolari (${res.D.length})</h2><div class="list">${res.D.slice(0, 30).map(d => docRow(d.d, d.body ? '<div class="small" style="margin-top:2px">trovato nel testo</div>' : '')).join('')}</div>`;
+  if (NA.length || NS.length) html += `<h2 class="sec">Altre norme (${NA.length + NS.length})</h2><div class="list">${NA.slice(0, 15).map(x => `<a class="res" href="#/norma/${x.a.id}"><div class="r1"><span class="tag dtQ">Norma</span> ${esc(x.a.s)}</div><div class="r2">${esc(x.a.n)}</div></a>`).join('')}${NS.slice(0, 30).map(x => `<a class="res" href="#/norma/${x.a.id}${x.k >= 0 ? '/b' + x.k : ''}"><div class="r1">${esc(x.a.s)}${x.h ? ' · ' + esc(x.h.slice(0, 60)) : ''}</div><div class="r2">${snippet(x.raw, all)}</div></a>`).join('')}${NS.length > 30 ? '<div class="row small">Mostrate le prime 30 sezioni: affina la ricerca.</div>' : ''}</div>`;
   if (res.X.length) html += `<h2 class="sec">Interpelli, circolari e decreti citati (${res.X.length})</h2><div class="list">${res.X.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   return html;
 }
@@ -1195,6 +1238,7 @@ function vArt(v, n, id) {
   wireUnit(v, u);
   fillAppx(u);
   followUnit(v, u);
+  SWIPE = {p: prev && (u.kind === 'a' ? ['#/art/' + prev, 'Art. ' + prev] : ['#/all/' + prev, 'All. ' + prev]), n: next && (u.kind === 'a' ? ['#/art/' + next, 'Art. ' + next] : ['#/all/' + next, 'All. ' + next])};
   if (id) jump(id);
 }
 function vAll(v, n, id) {
@@ -1211,6 +1255,7 @@ function vAll(v, n, id) {
   wireUnit(v, u);
   fillAppx(u);
   followUnit(v, u);
+  SWIPE = {p: prev && (u.kind === 'a' ? ['#/art/' + prev, 'Art. ' + prev] : ['#/all/' + prev, 'All. ' + prev]), n: next && (u.kind === 'a' ? ['#/art/' + next, 'Art. ' + next] : ['#/all/' + next, 'All. ' + next])};
   if (id) jump(id);
 }
 function jump(id) {
@@ -1273,6 +1318,7 @@ function vTools(v) {
   v.innerHTML = `<div class="list">
     <a class="wi" href="#/sosp">${gi('sospensione')}<span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/impresa">${gi('impresa')}<span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
+    <a class="wi" href="#/norme">${gi('norme')}<span><b>Altre norme</b><small>Decreti attuativi e collegati: confinati, primo soccorso, antincendio, verifiche, impianti…</small></span></a>
     <a class="wi" href="#/docs">${gi('interpelli')}<span><b>Interpelli e circolari</b><small>Interpelli, circolari, lettere e note dell’appendice, collegati agli articoli</small></span></a>
     <a class="wi" href="#/formazione">${gi('formazione')}<span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
     <a class="wi" href="#/ateco">${gi('ateco')}<span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
@@ -1349,10 +1395,9 @@ function parseD(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Num
 
 /* ---------------- info / settings ---------------- */
 const NEWS = [
-  '<b>Circolari INL</b> 2018-2026 (44 documenti dalla raccolta personale): testo completo, oggetto, articoli del D.Lgs. 81/2008 citati e PDF originale.',
-  'Interpelli e circolari <b>divisi per anno</b>, con filtro per anno, per parola (anche nel testo) o per numero di articolo (es. 37).',
-  'Negli articoli e negli allegati il numero del comma, la lettera e il punto sono <b>in grassetto</b>.',
-  'Scheda Sopralluoghi in basso e memoria delle schede: toccando di nuovo la scheda attiva torni alla sua pagina principale.'
+  '<b>Altre norme</b> (Strumenti): 65 atti dell’appendice normativa consultabili offline – D.P.R. 177/2011, D.M. 388/2003, D.M. 1-2-3 settembre 2021, D.I. 11/4/2011, D.P.R. 462/2001, D.M. 37/2008, D.P.R. 320/1956 e altri – con indice degli articoli e ricerca.',
+  'La ricerca principale trova anche gli articoli di queste norme.',
+  '<b>Scorri con il dito</b> a sinistra o a destra per passare all’articolo, all’allegato o alla norma successiva o precedente.'
 ];
 const verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 function vInfo(v) {
@@ -1405,7 +1450,7 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 9 + 26 + 136 + Object.keys(D.meta.pg).length;
+    const need = 10 + 27 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
@@ -1842,16 +1887,24 @@ async function fillAppx(u) {
   el.innerHTML = `<details class="rel"><summary>Interpelli e circolari (${s.length})</summary><div class="list" style="margin:0;border:0;border-radius:0">${s.map(docRow).join('')}</div></details>`;
 }
 // collega "art. 18, comma 1" e "allegato IV" nel testo dei documenti, se si riferiscono al D.Lgs. 81/2008
-function linkDoc(text) {
+// strict: testo di un'altra norma, dove "art. 3" è di quella norma: collega solo se segue un richiamo esplicito al D.Lgs. 81/2008
+const R81 = /^[^;]{0,70}?(?:81\s*\/\s*(?:20)?08|n\.?\s*81\s+del\s+(?:9\s+aprile\s+)?2008|9\s+aprile\s+2008,?\s*n\.?\s*81|testo unico)/i;
+function linkDoc(text, strict) {
   let h = esc(text);
   h = h.replace(/\b(art(?:t)?\.|articol[oi])\s*(\d+(?:[\s-]*(?:bis|ter|quater|quinquies|sexies))?)((?:,?\s*comm[ai]\s*\d+(?:[\s-]*(?:bis|ter))?)?)/gi, (m, w, n, c, off, all) => {
-    const tail = all.slice(off + m.length, off + m.length + 60);
-    if (/^\W{0,3}(?:del|della|dello)?\s*(?:d\.?\s*p\.?\s*r|decreto(?! legislativo 9 aprile 2008| legislativo n\.? ?81)|legge|l\.\s*\d|c\.\s*c|c\.\s*p|codice|d\.\s*m|d\.\s*lgs\.?\s*(?:n\.\s*)?(?!81)\d)/i.test(tail)) return m;
+    const tail = all.slice(off + m.length, off + m.length + 90);
+    if (/^\W{0,3}(?:del|della|dello|dal)?\s*(?:d\.?\s*p\.?\s*r|d\.?\s*p\.?\s*c\.?\s*m|decreto(?! legislativo 9 aprile 2008| legislativo n\.? ?81)|legge|l\.\s*(?:n\.\s*)?\d|c\.\s*c|c\.\s*p|codice|d\.\s*m|d\.\s*l\.?\s*(?:n\.\s*)?\d|d\.\s*lgs\.?\s*(?:n\.\s*)?(?!81)\d|regolamento|direttiva|presente|medesimo)/i.test(tail)) return m;
+    if (strict && !R81.test(tail.replace(/&[a-z]+;/g, ' '))) return m;
     const a = normN(n); if (!ART[a]) return m;
     const cm = /(\d+(?:[\s-]*(?:bis|ter))?)/.exec(c || ''); const t = cm ? target(a, normN(cm[1])) : '#/art/' + a;
     return `<a href="${t || '#/art/' + a}">${m}</a>`;
   });
-  h = h.replace(/\b(allegat[oi])\s+([IVXL]+)\b/g, (m, w, n) => ALL[n] ? `<a href="#/all/${n}">${m}</a>` : m);
+  h = h.replace(/\b(allegat[oi])\s+([IVXL]+)\b/g, (m, w, n, off, all) => {
+    if (!ALL[n]) return m;
+    const tail = all.slice(off + m.length, off + m.length + 90);
+    if (/^\W{0,3}(?:al|del|dello)?\s*(?:presente|medesimo|d\.?\s*m|decreto(?! legislativo 9 aprile 2008)|d\.?\s*p\.?\s*r|regolamento)/i.test(tail) || (strict && !R81.test(tail))) return m;
+    return `<a href="#/all/${n}">${m}</a>`;
+  });
   return h;
 }
 async function vDoc(v, id) {
@@ -2012,6 +2065,60 @@ function onboarding() {
   sl.addEventListener('scroll', () => { const i = idx(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); go.textContent = i === S.length - 1 ? 'Inizia' : 'Avanti'; }, {passive: true});
   go.onclick = () => { const i = idx(); if (i >= S.length - 1) end(); else sl.scrollTo({left: (i + 1) * sl.clientWidth, behavior: 'smooth'}); };
   o.querySelector('.skip').onclick = end;
+}
+
+
+/* ---------------- ALTRE NORME (appendice normativa del testo coordinato) ---------------- */
+let NIDX = null;   // indice di ricerca delle altre norme: atti e sezioni (articoli, allegati)
+function normeIdx() {
+  if (NIDX) return Promise.resolve(NIDX);
+  return lazy('norme').then(N => {
+    const A = [], S = [];
+    for (const a of N.acts) {
+      A.push({a, t: norm(a.s + ' ' + a.n + ' ' + a.k + ' ' + a.full)});
+      let cur = {a, k: -1, h: '', x: []};
+      const push = () => { if (cur.x.length) S.push({a, k: cur.k, h: cur.h, raw: cur.x.join(' '), t: norm(cur.h + ' ' + cur.x.join(' '))}); };
+      a.b.forEach((b, k) => { if (b[0] === 'h') { push(); cur = {a, k, h: b[1], x: []}; } else if (b[0] === 'p') cur.x.push(b[1]); });
+      push();
+    }
+    return NIDX = {A, S};
+  });
+}
+async function vNorme(v, q) {
+  const tk = ++RT; setTab('strumenti'); setHead('Altre norme', 'Appendice normativa del testo coordinato', {back: true}); loading(v);
+  let N; try { N = await lazy('norme'); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const st = {f: q.get('f') || ''};
+  const draw = () => {
+    const w = norm(st.f).trim().split(/\s+/).filter(Boolean);
+    const L = N.acts.filter(a => !w.length || w.every(x => norm(a.s + ' ' + a.n + ' ' + a.k + ' ' + a.full).includes(x)));
+    $('#nl').innerHTML = L.length ? N.cats.map(c => { const g = L.filter(a => a.c === c); return g.length ? `<h2 class="sec">${esc(c)} <span class="small">${g.length}</span></h2><div class="list">${g.map(a => `<a href="#/norma/${a.id}"><b style="display:block;font-size:.86rem;color:var(--blue)">${esc(a.s)}</b>${esc(a.n)}</a>`).join('')}</div>` : ''; }).join('')
+      : emptyState('documenti', 'Nessuna norma', 'Prova con il numero (es. 388, 177) o con una parola (es. confinati, estintori).');
+  };
+  v.innerHTML = `<div class="srch"><input id="nf" type="search" placeholder="Filtra: numero, anno o parola (es. 388, confinati)" value="${esc(st.f)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div id="nl"></div>
+    <div class="hint">Testi dell’appendice normativa dell’edizione ottobre 2026 (Amato – Di Fiore, CC BY-SA 4.0), estratti dal PDF: tabelle e moduli possono risultare disallineati.</div>`;
+  draw();
+  v.oninput = e => { if (e.target.id === 'nf') { st.f = e.target.value; history.replaceState(null, '', '#/norme' + (st.f ? '?f=' + encodeURIComponent(st.f) : '')); draw(); } };
+}
+async function vNorma(v, id, anc) {
+  const tk = ++RT; setTab('strumenti'); loading(v);
+  let N; try { N = await lazy('norme'); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const i = N.acts.findIndex(a => a.id === id), a = N.acts[i];
+  if (!a) { v.innerHTML = '<div class="empty">Norma non trovata.</div>'; return; }
+  const h = '#/norma/' + a.id;
+  const heads = a.b.filter(b => b[0] === 'h');
+  setHead(a.s, a.n, {back: true, fav: {h, l: a.s, s: a.n}, idx: heads.length ? () => {
+    sheet(`<b>${esc(a.s)} – indice</b><div class="idxl" style="margin-top:8px">${a.b.map((b, k) => b[0] === 'h' ? `<a href="#" data-k="${k}"><span>${esc(b[1].slice(0, 110))}</span></a>` : '').join('')}</div>`);
+    $('#shc').onclick = e => { const x = e.target.closest('[data-k]'); if (!x) return; e.preventDefault(); closeSheet(); setTimeout(() => { const el = document.getElementById('nb' + x.dataset.k); if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 8}); }, 60); };
+  } : null});
+  addRecent({h, l: a.s, s: a.n});
+  const prev = N.acts[i - 1], next = N.acts[i + 1];
+  v.innerHTML = `<div class="uhead"><div class="path">${esc(a.c)} · p. ${a.pg} del PDF</div><h1 style="font-size:1.12rem">${esc(a.s)} – ${esc(a.n)}</h1><p class="small" style="margin:6px 0 0">${esc(a.full)}</p>${a.gu ? `<p class="small" style="margin:4px 0 0;font-style:italic">${esc(a.gu)}</p>` : ''}</div>
+    <div class="txt doc nrm">${a.b.map((b, k) => b[0] === 'h' ? `<h3 class="dh" id="nb${k}"${b[2] ? ` data-a="${b[2]}"` : ''}>${esc(b[1])}</h3>` : b[0] === 'n' ? `<p class="nn">${esc(b[1])}</p>` : `<p>${boldLabel(linkDoc(b[1], true))}</p>`).join('')}</div>
+    <div class="navpn">${prev ? `<a href="#/norma/${prev.id}"><small>‹ Precedente</small>${esc(prev.s)}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/norma/${next.id}" style="text-align:right"><small>Successiva ›</small>${esc(next.s)}</a>` : '<span style="flex:1"></span>'}</div>`;
+  SWIPE = {p: prev && ['#/norma/' + prev.id, prev.s], n: next && ['#/norma/' + next.id, next.s]};
+  if (anc) setTimeout(() => { const el = /^b\d+$/.test(anc) ? document.getElementById('n' + anc) : v.querySelector(`[data-a="${anc}"]`); if (el && !RESTORING) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 8}); }, 30);
 }
 
 /* ---------------- lazy data (formazione, ateco) ---------------- */
@@ -2227,7 +2334,7 @@ async function boot() {
     D = await r.json();
     prep();
     route();
-    setTimeout(() => appIndex().then(() => setTimeout(() => docTxt().then(() => { const qi = $('#qi'); if (qi && qi.value.trim()) qi.dispatchEvent(new Event('input')); }).catch(() => {}), 1500)).catch(() => {}), 400);   // interpelli/circolari anche nella ricerca, poi il loro testo
+    setTimeout(() => appIndex().then(() => setTimeout(() => Promise.all([docTxt(), normeIdx()]).then(() => { const qi = $('#qi'); if (qi && qi.value.trim()) qi.dispatchEvent(new Event('input')); }).catch(() => {}), 1500)).catch(() => {}), 400);   // interpelli/circolari anche nella ricerca, poi il loro testo
     lazy('checklist').then(c => { CKD = c; if ((location.hash || '#/') === '#/' && $('#qr') && !$('#qi').value) $('#qr').innerHTML = homeHTML(); }).catch(() => {});
     const spl = $('#splash'); setTimeout(() => { spl.classList.add('off'); setTimeout(() => spl.remove(), 500); if (!LS.get('onb', false)) onboarding(); }, 450);
     // dopo un aggiornamento automatico: torna dove si era e avvisa
