@@ -26,18 +26,18 @@
   --hl-p:#6b2441; --hl-m:#5e4326; --hl-y:#5b5210; --pen:#ff7d9c; --adm:#f2cf4d; --ok:#5fd39a; --mark:#7a6510; --blue:#5cb0ea;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs);-webkit-text-size-adjust:100%}
-html,body{height:100%;overflow:hidden}
-body{position:fixed;inset:0;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+html{min-height:100%;background:var(--bg)}
+body{min-height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
 a{color:var(--blue)}
 button{font:inherit;color:inherit}
-header#top{flex:none;position:relative;z-index:20;background:var(--ink);color:#fff;padding:calc(var(--safe-t) + 8px) 12px 8px;display:flex;align-items:center;gap:8px;min-height:52px}
+header#top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(var(--safe-t) + 8px) 12px 8px;display:flex;align-items:center;gap:8px;min-height:52px}
 header#top .back{background:none;border:0;color:#fff;font-size:1.6rem;line-height:1;padding:2px 8px 4px 0;min-width:36px}
 header#top .ttl{flex:1;min-width:0}
 header#top .t1{font-weight:700;font-size:1rem;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 header#top .t2{font-size:.72rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header#top .hbtn{background:none;border:0;color:#fff;font-size:1.35rem;padding:4px 6px}
-main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px max(12px,calc((100% - 820px)/2)) 24px}
-nav#tabs{flex:none;position:relative;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe-b)}
+main{padding:12px max(12px,calc((100% - 820px)/2)) calc(84px + var(--safe-b))}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe-b)}
 nav#tabs a{flex:1;text-align:center;text-decoration:none;color:var(--tx2);font-size:.68rem;padding:7px 0 6px}
 nav#tabs a .i{display:block;width:26px;height:26px;margin:0 auto 2px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 nav#tabs a.on{color:var(--blue);font-weight:600}
@@ -231,6 +231,13 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .frmbtn .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .frmbtn .btn.pri:disabled{opacity:.4}
 .frmbtn .btn.danger{color:#b3261e;border-color:#e6b8b5}
+.swr{position:relative;overflow:hidden;border-top:1px solid var(--line);background:#d93a2f}
+.swr:first-child{border-top:0}
+.list .swr .swc{display:block;position:relative;z-index:1;background:var(--card);border-top:0;padding:11px 14px;text-decoration:none;color:var(--tx);touch-action:pan-y}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:88px;border:0;background:#d93a2f;color:#fff;font-weight:700;font-size:.9rem}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:60;background:#222;color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:10px;font-size:.9rem}
+#undo.on{display:flex}
+#undo button{margin-left:auto;background:none;border:0;color:#7cc4ff;font-weight:700;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -241,14 +248,13 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
   <a href="#/" data-t="home"><span class="i" style="--m:url(img/tab-cerca.png)"></span>Cerca</a>
   <a href="#/indice" data-t="indice"><span class="i" style="--m:url(img/tab-articoli.png)"></span>Articoli</a>
   <a href="#/allegati" data-t="allegati"><span class="i" style="--m:url(img/tab-allegati.png)"></span>Allegati</a>
-  <a href="#/sanzioni" data-t="sanzioni"><span class="i" style="--m:url(img/tab-sanzioni.png)"></span>Sanzioni</a>
   <a href="#/strumenti" data-t="strumenti"><span class="i" style="--m:url(img/tab-strumenti.png)"></span>Strumenti</a>
 </nav>
 <div id="sheet"><div class="bg"></div><div class="pn"><div class="grab"></div><div id="shc"></div></div></div>
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.5.1';
+const APPV = '1.6.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -600,7 +606,8 @@ function route() {
   const q = new URLSearchParams(qs || '');
   const v = $('#view');
   v.onclick = null; v.oninput = null; v.onchange = null; RT++;
-  v.scrollTop = 0;
+  window.scrollTo(0, 0);
+  const ud = document.getElementById('undo'); if (ud) ud.classList.remove('on');
   try {
     if (!p.length) return vHome(v, q);
     switch (p[0]) {
@@ -608,10 +615,8 @@ function route() {
       case 'allegati': return vAllegati(v);
       case 'art': return vArt(v, p[1], p[2]);
       case 'all': return vAll(v, p[1], p[2]);
-      case 'sanzioni': return vSanz(v, q);
       case 'strumenti': return vTools(v);
       case 'sosp': return vSosp(v);
-      case 'calc': return vCalc(v, q);
       case 'pref': return vPref(v);
       case 'info': return vInfo(v);
       case 'pg': return vPg(v, p[1]);
@@ -619,6 +624,8 @@ function route() {
       case 'asr': return vAsr(v, p[1]);
       case 'ateco': return vAteco(v, q);
       case 'check': return vCheck(v, p, q);
+      case 'impresa': return vImpresa(v);
+      case 'sanzioni': case 'calc': location.replace('#/'); return;   // sezioni rimosse
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
   v.innerHTML = '<div class="empty">Pagina non trovata</div>';
@@ -668,11 +675,10 @@ function homeHTML() {
   <div class="tiles">
     <a class="tile" href="#/indice"><img class="i" src="img/articoli.png" alt=""><span><b>Articoli</b><small>Indice per Titolo e Capo</small></span></a>
     <a class="tile" href="#/allegati"><img class="i" src="img/allegati.png" alt=""><span><b>Allegati</b><small>I – LI, tabelle e figure</small></span></a>
-    <a class="tile" href="#/sanzioni"><img class="i" src="img/sanzioni.png" alt=""><span><b>Sanzioni</b><small>Per destinatario e tipo</small></span></a>
     <a class="tile" href="#/sosp"><img class="i" src="img/sospensione.png" alt=""><span><b>Sospensione</b><small>Art. 14 e Allegato I</small></span></a>
-    <a class="tile" href="#/calc"><img class="i" src="img/termini.png" alt=""><span><b>Termini 758/94</b><small>Scadenze e somma</small></span></a>
     <a class="tile" href="#/formazione"><img class="i" src="img/formazione.png" alt=""><span><b>Formazione</b><small>Accordo Stato-Regioni 2025</small></span></a>
     <a class="tile" href="#/ateco"><img class="i" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>2025 e 2007, classe di rischio</small></span></a>
+    <a class="tile" href="#/impresa"><img class="i" src="img/impresa.png" alt=""><span><b>Cerca impresa</b><small>Ufficio Camerale, Registro Imprese</small></span></a>
     <a class="tile" href="#/check"><img class="i" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo</b><small>Archivio e checklist per settore</small></span></a>
     <a class="tile" href="#/pref"><img class="i" src="img/preferiti.png" alt=""><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
   </div>
@@ -843,8 +849,7 @@ function jump(id) {
   const el = document.getElementById(id);
   if (!el) return;
   setTimeout(() => {
-    const v = $('#view');
-    v.scrollTop = v.scrollTop + el.getBoundingClientRect().top - v.getBoundingClientRect().top - 12;
+    window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - $('#top').offsetHeight - 12);
     el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
   }, 30);
 }
@@ -875,15 +880,12 @@ function parSheet(u, id, el) {
   const h = (u.kind === 'a' ? '#/art/' : '#/all/') + u.n + '/' + id;
   const b = findBlock(u, id);
   const txt = b ? rt(b.r) : '';
-  const es = u.kind === 'a' ? ((SMAP[u.n] || {})[id] || []) : [];
-  const pen = es.flatMap(e => e.am.a.filter(a => a.k === 'P'));
   sheet(`<div class="small">${esc(u.kind === 'a' ? 'Art. ' + u.n + ' – ' + u.t : 'Allegato ' + u.n)}</div><div style="font-weight:700;margin:4px 0 6px">${esc(ref)}</div>
     <div style="font-size:.88rem;max-height:30vh;overflow:auto;color:var(--tx2)">${esc(txt)}</div>
     <div class="btns">
       <button class="btn" id="s1">Copia riferimento</button>
       <button class="btn sec" id="s2">Copia riferimento + testo</button>
       <button class="btn sec" id="s3">${isFav(h) ? '★ Rimuovi dai preferiti' : '☆ Aggiungi ai preferiti'}</button>
-      ${pen.length ? `<a class="btn sec" href="#/calc?max=${pen[0].max}&ref=${encodeURIComponent(ref)}">Calcola termini e somma (758/94)</a>` : ''}
     </div>`);
   $('#s1').onclick = () => { copy(ref); closeSheet(); };
   $('#s2').onclick = () => { copy(ref + ': «' + txt + '»'); closeSheet(); };
@@ -896,29 +898,6 @@ function vPg(v, pn) {
 }
 
 /* ---------------- sanzioni ---------------- */
-function vSanz(v, q) {
-  setTab('sanzioni'); setHead('Sanzioni', SANZ.length + ' voci nei riquadri del testo');
-  const st = {k: q.get('k') || '', d: q.get('d') || '', t: q.get('t') || ''};
-  const draw = () => {
-    history.replaceState(null, '', '#/sanzioni?' + new URLSearchParams(st).toString());
-    const tn = norm(st.t).trim().split(/\s+/).filter(Boolean);
-    const list = SANZ.filter(e => (!st.k || e.kind === st.k) && (!st.d || e.tags.includes(st.d)) && (!tn.length || tn.every(t => norm(e.raw + ' ' + e.dest + ' ' + e.u.t).includes(t))));
-    $('#sl').innerHTML = list.length ? list.slice(0, 300).map(e => `<a class="res" href="#/art/${e.u.n}/e${e.bi}-${e.ei}"><div class="r1"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(e.ref || 'Art. ' + e.u.n)}</div><div class="small">${esc(e.dest.replace(/^Sanzioni (per|a carico de[il]{0,2})\s*/i, ''))} · Art. ${e.u.n} – ${esc(e.u.t.slice(0, 60))}</div><div class="r2">${badgeSummary(e)}</div></a>`).join('') : '<div class="empty">Nessuna voce</div>';
-    $('#sc').textContent = list.length + ' voci';
-    v.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === st.k));
-    v.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === st.d));
-  };
-  v.innerHTML = `
-    <div class="srch"><input id="st" type="search" placeholder="Filtra (es. ponteggi, formazione, art. 96)" value="${esc(st.t)}"></div>
-    <div class="filters"><button class="chipb" data-k="">Tutte</button><button class="chipb" data-k="P">Penali</button><button class="chipb" data-k="A">Amministrative</button></div>
-    <div class="filters"><button class="chipb" data-d="">Tutti i destinatari</button>${DESTS.map(d => `<button class="chipb" data-d="${d[0]}">${d[1]}</button>`).join('')}<button class="chipb" data-d="alt">Altri</button></div>
-    <div class="hint" id="sc"></div><div class="list" id="sl"></div>
-    <div class="small">Importi come riportati nei riquadri dell'edizione (rivalutati ex art. 306, c. 4-bis). Verificare sempre il testo dell'articolo sanzionatorio richiamato tra parentesi quadre.</div>`;
-  v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.k = b.dataset.k; draw(); });
-  v.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { st.d = b.dataset.d; draw(); });
-  $('#st').addEventListener('input', e => { st.t = e.target.value; clearTimeout(draw.h); draw.h = setTimeout(draw, 200); });
-  draw();
-}
 
 /* ---------------- strumenti ---------------- */
 function vTools(v) {
@@ -926,7 +905,7 @@ function vTools(v) {
   v.innerHTML = `<div class="list">
     <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
     <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
-    <a class="wi" href="#/calc"><img class="lic" src="img/termini.png" alt=""><span><b>Termini e somma 758/94</b><small>Scadenza prescrizione, verifica, ammissione al pagamento, comunicazioni al PM</small></span></a>
+    <a class="wi" href="#/impresa"><img class="lic" src="img/impresa.png" alt=""><span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
     <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
     <a class="wi" href="#/ateco"><img class="lic" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
     <a class="wi" href="#/pref"><img class="lic" src="img/preferiti.png" alt=""><span><b>Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></span></a>
@@ -999,50 +978,6 @@ function addMonths(d, n) { const x = new Date(d.getTime()); const day = x.getDat
 const fmtD = d => d.toLocaleDateString('it-IT', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function parseD(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }
-function vCalc(v, q) {
-  setTab('strumenti'); setHead('Termini 758/94', 'Prescrizione, verifica, pagamento, PM', {back: true});
-  const st = LS.get('calc', {}); const today = iso(new Date());
-  v.innerHTML = `
-  <div class="card">
-    <div class="filters" style="margin:0;padding:0 0 6px"><button class="chipb" data-c="ord">Condotta ordinaria</button><button class="chipb" data-c="esa">Condotta esaurita</button></div>
-    <label class="fl">Data del verbale di prescrizione (notifica)</label><input type="date" id="dv" value="${st.dv || today}">
-    <div id="ordf"><div class="grid2"><div><label class="fl">Giorni concessi</label><input type="number" inputmode="numeric" id="gg" min="1" value="${st.gg || ''}" placeholder="es. 30"></div>
-    <div><label class="fl">Proroga (giorni)</label><input type="number" inputmode="numeric" id="pr" min="0" value="${st.pr || ''}" placeholder="0"></div></div>
-    <label class="fl">Data verifica / verbale di adempimento (se già effettuata)</label><input type="date" id="dav" value="${st.dav || ''}"></div>
-    <label class="fl">Massimo dell'ammenda (€)</label><input type="number" inputmode="decimal" step="0.01" id="mx" value="${q.get('max') || st.mx || ''}" placeholder="es. 6834.44">
-    ${q.get('ref') ? `<div class="small" style="margin-top:4px">Violazione: ${esc(q.get('ref'))}</div>` : ''}
-    <div class="out" id="co"></div>
-  </div>
-  <div class="small">Riferimenti: artt. 20 e 21 D.Lgs. 19 dicembre 1994, n. 758 (termine non superiore al tempo tecnicamente necessario, prorogabile; verifica entro 60 gg dalla scadenza; ammissione al pagamento di ¼ del massimo entro 30 gg; comunicazione al PM entro 120 gg dalla scadenza, o entro 90 gg in caso di inadempimento). Condotta esaurita: Nota INL prot. 119 del 29/05/2020. Rateizzazione della somma esclusa: Nota INL prot. 2010 del 18/09/2026 (citate nell'edizione). Il testo del D.Lgs. 758/94 non è incluso nell'app: verificare sulla fonte ufficiale.</div>`;
-  let mode = st.mode || 'ord';
-  const calc = () => {
-    const dv = parseD($('#dv').value), gg = +$('#gg').value || 0, pr = +$('#pr').value || 0, dav = parseD($('#dav').value), mx = +$('#mx').value || 0;
-    LS.set('calc', {dv: $('#dv').value, gg: $('#gg').value, pr: $('#pr').value, dav: $('#dav').value, mx: $('#mx').value, mode});
-    v.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === mode));
-    $('#ordf').style.display = mode === 'ord' ? '' : 'none';
-    let o = '';
-    const row = (a, b, cls = '') => `<div class="row ${cls}"><span>${a}</span><b>${b}</b></div>`;
-    if (mx) o += row('Somma da pagare (¼ di ' + eur(mx) + ')', eur(r2(mx / 4)));
-    if (!dv) { $('#co').innerHTML = o || '<span class="small">Inserisci la data del verbale.</span>'; return; }
-    if (mode === 'esa') {
-      o += row('Ammissione al pagamento', fmtD(dv) + ' (contestuale)');
-      o += row('Pagamento entro (30 gg)', fmtD(addDays(dv, 30)));
-    } else if (gg) {
-      const sc = addDays(dv, gg), scp = addDays(dv, gg + pr);
-      o += row('Scadenza termine prescritto', fmtD(sc));
-      if (pr) o += row('Scadenza dopo proroga', fmtD(scp));
-      if (addDays(dv, gg + pr) > addMonths(dv, 6)) o += `<div class="warn">Il termine supera i 6 mesi dalla prescrizione: verificare i presupposti della proroga (art. 20, c. 1, D.Lgs. 758/94).</div>`;
-      o += row('Verifica adempimento entro (60 gg)', fmtD(addDays(scp, 60)));
-      if (dav) { o += row('Pagamento entro (30 gg dall\'ammissione del ' + dav.toLocaleDateString('it-IT') + ')', fmtD(addDays(dav, 30))); }
-      o += row('Comunicazione al PM entro (120 gg)', fmtD(addDays(scp, 120)));
-      o += row('Se inadempiente: comunicazione a PM e contravventore entro (90 gg)', fmtD(addDays(scp, 90)));
-    } else o += '<span class="small">Inserisci i giorni concessi.</span>';
-    $('#co').innerHTML = o;
-  };
-  v.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { mode = b.dataset.c; calc(); });
-  v.oninput = calc;
-  calc();
-}
 
 /* ---------------- info / settings ---------------- */
 function vInfo(v) {
@@ -1068,7 +1003,7 @@ function vInfo(v) {
     const r = await navigator.serviceWorker.getRegistration(); if (!r) return toast('Service worker non attivo');
     if (r.waiting) { $('#upd').classList.add('on'); return toast('Aggiornamento pronto: tocca “Aggiorna”'); }
     try { await r.update(); } catch (e) { return toast('Nessuna connessione'); }
-    toast(r.installing ? 'Aggiornamento trovato: download in corso…' : r.waiting ? 'Aggiornamento pronto: tocca “Aggiorna”' : 'Nessun aggiornamento disponibile');
+    toast(r.installing ? 'Aggiornamento trovato: si applica appena scaricato…' : r.waiting ? 'Aggiornamento pronto: tocca “Aggiorna”' : 'Nessun aggiornamento disponibile');
   };
 }
 async function offlineStatus() {
@@ -1077,7 +1012,7 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 11 + 14 + 136 + Object.keys(D.meta.pg).length;
+    const need = 7 + 16 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
@@ -1175,11 +1110,47 @@ function vSpList(v, C) {
   const row = sp => {
     const S = ckSet(C, sp.set), its = S ? ckVisibleItems(C, sp) : [];
     const ko = its.filter(i => sp.s[i.id] === 'ko').length, done = its.filter(i => sp.s[i.id]).length;
-    return `<a href="#/check/${sp.id}"><b>${esc(sp.tit || 'Senza titolo')}</b><small>${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>${esc(S ? S.t : sp.set)} · ${done}/${its.length} valutate${ko ? ` · <b class="kored">${ko} non conformi</b>` : ''}</small></a>`;
+    return `<div class="swr" data-id="${sp.id}"><button class="swdel" data-del="${sp.id}">Elimina</button><a class="swc" href="#/check/${sp.id}"><b>${esc(sp.tit || 'Senza titolo')}</b><small>${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>${esc(S ? S.t : sp.set)} · ${done}/${its.length} valutate${ko ? ` · <b class="kored">${ko} non conformi</b>` : ''}</small></a></div>`;
   };
   v.innerHTML = `<div class="ckbar"><div><b>${a.length}</b> sopralluog${a.length === 1 ? 'o' : 'hi'}</div><div class="ckacts"><a class="btn pri" href="#/check/nuovo">+ Nuovo sopralluogo</a></div></div>
-    ${a.length ? `<div class="list">${a.map(row).join('')}</div>` : '<div class="empty">Nessun sopralluogo salvato.<br>Tocca “Nuovo sopralluogo” per iniziare.</div>'}
+    ${a.length ? `<div class="list swl">${a.map(row).join('')}</div><div class="hint">Scorri un sopralluogo verso sinistra per eliminarlo.</div>` : '<div class="empty">Nessun sopralluogo salvato.<br>Tocca “Nuovo sopralluogo” per iniziare.</div>'}
     <div class="hint">Titolo, data, indirizzo, esiti e osservazioni restano sul telefono e non vengono inviati. Disinstallando l’app o cancellando i dati del sito l’archivio si perde.</div>`;
+  const del = id => {
+    const all = spAll(), k = all.findIndex(x => x.id === id); if (k < 0) return;
+    const [gone] = all.splice(k, 1); spSaveAll(all); vSpList(v, C);
+    undoToast('Sopralluogo eliminato', () => { spPut(gone); vSpList(v, C); });
+  };
+  swipeRows(v, 88, del);
+  v.onclick = ev => { const b = ev.target.closest('[data-del]'); if (b) { ev.preventDefault(); del(b.dataset.del); } };
+}
+// righe con scorrimento a sinistra stile iOS: mostra "Elimina"; scorrimento lungo = elimina subito
+function swipeRows(root, W, onDelete) {
+  let cur = null, open = null, x0 = 0, y0 = 0, dx = 0, mode = null;
+  const set = (el, x, anim) => { const c = el.querySelector('.swc'); c.style.transition = anim ? 'transform .2s' : 'none'; c.style.transform = x ? `translateX(${x}px)` : ''; };
+  root.querySelectorAll('.swr').forEach(r => {
+    r.addEventListener('touchstart', e => { const t = e.touches[0]; cur = r; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = null; if (open && open !== r) { set(open, 0, true); open = null; } }, {passive: true});
+    r.addEventListener('touchmove', e => {
+      if (cur !== r) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+      if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'h' : 'v'; }
+      if (mode !== 'h') return; e.preventDefault();
+      dx = Math.min(0, mx + (open === r ? -W : 0)); set(r, dx, false);
+    }, {passive: false});
+    r.addEventListener('touchend', () => {
+      if (cur !== r || mode !== 'h') { cur = null; return; }
+      const full = r.offsetWidth * 0.6;
+      if (-dx > full) { set(r, -r.offsetWidth, true); setTimeout(() => onDelete(r.dataset.id), 180); }
+      else if (-dx > W / 2) { set(r, -W, true); open = r; }
+      else { set(r, 0, true); if (open === r) open = null; }
+      cur = null;
+    });
+    r.querySelector('.swc').addEventListener('click', e => { if (mode === 'h' || open === r) { e.preventDefault(); if (open === r && mode !== 'h') { set(r, 0, true); open = null; } mode = null; } });
+  });
+}
+function undoToast(msg, undo) {
+  let t = $('#undo'); if (!t) { t = document.createElement('div'); t.id = 'undo'; document.body.appendChild(t); }
+  t.innerHTML = `<span>${esc(msg)}</span><button>Annulla</button>`; t.classList.add('on');
+  clearTimeout(undoToast.h); undoToast.h = setTimeout(() => t.classList.remove('on'), 5000);
+  t.querySelector('button').onclick = () => { clearTimeout(undoToast.h); t.classList.remove('on'); undo(); };
 }
 function vSpForm(v, C, sp) {
   const edit = !!sp;
@@ -1264,7 +1235,7 @@ function vSpCheck(v, C, sp, q) {
     if (!b) return;
     const id = b.parentNode.dataset.id, val = b.dataset.v, cur = spGet(sp.id);
     if (cur.s[id] === val) delete cur.s[id]; else cur.s[id] = val;
-    spPut(cur); const y = $('#view').scrollTop; vSpCheck(v, C, cur, q); $('#view').scrollTop = y;
+    spPut(cur); const y = window.scrollY; vSpCheck(v, C, cur, q); window.scrollTo(0, y);
   };
   v.oninput = ev => { const t = ev.target.closest('textarea[data-note]'); if (!t) return; const cur = spGet(sp.id); cur.n[t.dataset.note] = t.value; spPut(cur); };
   v.querySelectorAll('details.cksec').forEach(d => d.addEventListener('toggle', () => { if (f !== 'tutte') return; const o = LS.get('ckopen', {}); o[sp.id + d.dataset.m] = d.open; LS.set('ckopen', o); }));
@@ -1316,6 +1287,29 @@ function ckText(list, sp) {
     L.push('');
   });
   return L.join('\n');
+}
+
+
+/* ---------------- ricerca impresa (rimanda ai siti esterni) ---------------- */
+// Ufficio Camerale (Openapi S.p.A., sito privato) non ha una ricerca richiamabile da link: il modulo è protetto da reCAPTCHA.
+// L'app copia il testo negli appunti e apre il sito: lì basta incollare e cercare.
+function vImpresa(v) {
+  setTab('strumenti'); setHead('Cerca impresa', 'Ragione sociale, partita IVA o codice fiscale', {back: true});
+  const last = LS.get('impq', '');
+  v.innerHTML = `<div class="frm"><label>Ragione sociale, partita IVA o codice fiscale<input id="imq" maxlength="120" autocomplete="off" value="${esc(last)}" placeholder="es. Rossi Costruzioni srl"></label></div>
+    <div class="frmbtn">
+      <button class="btn pri" data-go="https://www.ufficiocamerale.it/">Copia e apri Ufficio Camerale</button>
+      <button class="btn" data-go="https://www.registroimprese.it/">Copia e apri Registro Imprese (InfoCamere)</button>
+    </div>
+    <div class="hint">Il testo viene copiato negli appunti e si apre il sito: tieni premuto nel campo di ricerca e scegli “Incolla”.<br><br>
+    Ufficio Camerale è un sito privato (Openapi S.p.A.), non delle Camere di Commercio: la ricerca è gratuita ma è protetta da reCAPTCHA e non ha un collegamento diretto, quindi i dati non possono comparire dentro l’app. Il Registro Imprese è il portale ufficiale delle Camere di Commercio.</div>`;
+  v.onclick = ev => {
+    const b = ev.target.closest('[data-go]'); if (!b) return;
+    const t = ($('#imq').value || '').trim(); LS.set('impq', t);
+    // copia e apertura nello stesso tocco (iOS blocca window.open se arriva dopo un'attesa)
+    if (t && navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copiato: ' + t)).catch(() => {});
+    window.open(b.dataset.go, '_blank', 'noopener');
+  };
 }
 
 /* ---------------- lazy data (formazione, ateco) ---------------- */
@@ -1464,7 +1458,7 @@ async function vAteco(v, q) {
   };
   v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st.v = b.dataset.v; draw(); });
   $('#ac').addEventListener('input', e => { st.c = e.target.value; clearTimeout(draw.h); draw.h = setTimeout(draw, 220); });
-  v.onclick = e => { const a = e.target.closest('[data-goc]'); if (a) { e.preventDefault(); st.c = a.dataset.goc; st.v = a.dataset.gov || st.v; $('#ac').value = st.c; draw(); $('#view').scrollTop = 0; } };
+  v.onclick = e => { const a = e.target.closest('[data-goc]'); if (a) { e.preventDefault(); st.c = a.dataset.goc; st.v = a.dataset.gov || st.v; $('#ac').value = st.c; draw(); window.scrollTo(0, 0); } };
   draw();
 }
 function riskBlock(codes22) {
@@ -1528,6 +1522,11 @@ async function boot() {
     D = await r.json();
     prep();
     route();
+    // dopo un aggiornamento automatico: torna dove si era e avvisa
+    try {
+      const r = JSON.parse(sessionStorage.getItem('tu81.resume') || 'null'); sessionStorage.removeItem('tu81.resume');
+      if (r) { if (r.h === location.hash) setTimeout(() => window.scrollTo(0, r.y), 120); if (r.v !== APPV) setTimeout(() => toast('App aggiornata alla versione ' + APPV), 300); }
+    } catch (e) {}
   } catch (e) {
     $('#view').innerHTML = '<div class="empty">Impossibile caricare i dati. Apri l\'app una volta con la connessione attiva.</div>';
   }
@@ -1535,11 +1534,16 @@ async function boot() {
 boot();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
-    const show = w => { $('#upd').classList.add('on'); $('#updb').onclick = () => w.postMessage('skip'); };
+    // aggiornamento pronto: si applica subito, a meno che si stia scrivendo (allora banner)
+    const show = w => {
+      const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+      if (!typing) { w.postMessage('skip'); return; }
+      $('#upd').classList.add('on'); $('#updb').onclick = () => w.postMessage('skip');
+    };
     if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
-      if (navigator.serviceWorker.controller) toast('Aggiornamento in download…');
+      if (navigator.serviceWorker.controller) toast('Aggiornamento in corso…');
       w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
     });
     // iOS non ricontrolla gli aggiornamenti quando l'app torna in primo piano: lo facciamo noi (al massimo ogni 30 s)
@@ -1547,7 +1551,11 @@ if ('serviceWorker' in navigator) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 30000) { last = Date.now(); reg.update().catch(() => {}); } });
   });
   let reloading = false; const hadCtrl = !!navigator.serviceWorker.controller;   // first install: no reload needed
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloading) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl || reloading) return; reloading = true;
+    try { sessionStorage.setItem('tu81.resume', JSON.stringify({h: location.hash, y: window.scrollY, v: APPV})); } catch (e) {}
+    location.reload();
+  });
 }
 </script>
 </body>
