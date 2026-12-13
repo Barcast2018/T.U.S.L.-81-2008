@@ -265,7 +265,17 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 :root{--glass:rgba(11,49,85,.78);--tabglass:rgba(255,255,255,.72);--tabline:rgba(0,0,0,.08)}
 :root[data-theme=dark]{--tabglass:rgba(28,38,50,.72);--tabline:rgba(255,255,255,.08)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tabglass:rgba(28,38,50,.72);--tabline:rgba(255,255,255,.08)}}
-header#top{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);view-transition-name:top}
+header#top{background:transparent;isolation:isolate;view-transition-name:top}
+header#top::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header#top .t1{display:block;-webkit-line-clamp:unset;max-height:2.5em;overflow:hidden}
+/* nessun contenuto può allargare la pagina oltre lo schermo */
+html,body{max-width:100%;overflow-x:hidden}
+main{overflow-x:clip;max-width:100%}
+.out.wrap .row b{white-space:normal;overflow-wrap:anywhere}
+.out.wrap .row span{flex:none}
+.card,.txt,.list a{overflow-wrap:break-word}
+.tbw{max-width:100%;overflow-x:auto}
+.modt{width:100%;table-layout:fixed;font-size:.84rem}.modt td{overflow-wrap:anywhere;hyphens:auto}.modt td:first-child{width:30%}.modt tr:first-child td{font-weight:700;font-size:.76rem}
 header#top .ttl{transition:opacity .2s}
 body.root.attop header#top .ttl{opacity:0}
 #prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:#6fc3ff;transition:width .1s linear}
@@ -376,7 +386,7 @@ details[open]>*:not(summary){animation:dropin .22s ease}
 <div id="splash"><img src="icons/icon-512.png" alt=""><b>Testo Unico Sulla<br>Sicurezza Sul Lavoro</b><small>D.Lgs. 81/2008 · ed. ottobre 2026</small></div>
 <script>
 'use strict';
-const APPV = '1.8.0';
+const APPV = '1.8.1';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -1947,7 +1957,10 @@ async function vForm(v, q) {
   if (qq) search();
 }
 function modTable(rows) {
-  return `<div class="tbw"><table class="t"><tr><td>Corso</td><td>Presenza</td><td>Videoconf. sincrona</td><td>E-learning</td></tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${i && /^Non/.test(c) ? ' style="color:var(--pen)"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // tabella unica e compatta: Sì / No al posto di Consentita / Non consentita
+  const v = c => c === 'Consentita' ? '<b style="color:#30b158">Sì</b>' : c === 'Non consentita' ? '<b style="color:var(--pen)">No</b>' : esc(c);
+  const lab = c => c === 'Aggiornamento' ? 'Aggiorn.' : esc(c);
+  return `<table class="t modt"><tr><td></td><td>Presenza</td><td>Video&shy;conf. sincrona</td><td>E-learning</td></tr>${rows.map(r => `<tr><td>${lab(r[0])}</td>${r.slice(1).map(c => `<td>${v(c)}</td>`).join('')}</tr>`).join('')}</table>`;
 }
 async function vFormCard(v, id) {
   const tk = ++RT; setTab('strumenti'); loading(v);
@@ -1967,8 +1980,8 @@ async function vFormCard(v, id) {
     html += `<h2 class="sec">Durata e moduli</h2><div class="card"><div class="tbw"><table class="t">${c.moduli.map(m => `<tr><td>${esc(m[0])}</td>${c.moduli.some(x => x[1]) ? `<td style="white-space:nowrap">${esc(m[1] || '')}</td>` : ''}${c.moduli.some(x => x[2]) ? `<td>${esc(m[2] || '')}</td>` : ''}</tr>`).join('')}</table></div>`;
   }
   if (!c.attr) html += `<div style="margin-top:6px"><b>${esc(c.totale)}</b></div></div>`; else html += `<div class="card small">${esc(c.totale)}</div>`;
-  html += `<h2 class="sec">Aggiornamento</h2><div class="card"><div class="out" style="margin-top:0"><div class="row"><span>Periodicità</span><b>${c.agg.anni === 1 ? 'annuale' : c.agg.anni + ' anni'}</b></div><div class="row"><span>Durata minima</span><b>${esc(c.agg.ore)}</b></div><div class="row"><span>Decorrenza</span><b>${esc(c.agg.decorre)}</b></div></div>${c.agg.note ? `<div class="small" style="margin-top:6px">${esc(c.agg.note)}</div>` : ''}<div class="small">${esc(c.agg.rif)}</div></div>`;
-  if (c.mod_form) html += `<h2 class="sec">Modalità di erogazione (Parte IV, punto 3.5)</h2><div class="card">${modTable(c.mod_form)}${modTable(c.mod_agg).replace('<td>Corso</td>', '<td>Aggiorn.</td>')}${c.note_mod ? `<div class="small">${esc(c.note_mod)}</div>` : ''}</div>`;
+  html += `<h2 class="sec">Aggiornamento</h2><div class="card"><div class="out wrap" style="margin-top:0"><div class="row"><span>Periodicità</span><b>${c.agg.anni === 1 ? 'annuale' : c.agg.anni + ' anni'}</b></div><div class="row"><span>Durata minima</span><b>${esc(c.agg.ore)}</b></div><div class="row"><span>Decorrenza</span><b>${esc(c.agg.decorre)}</b></div></div>${c.agg.note ? `<div class="small" style="margin-top:6px">${esc(c.agg.note)}</div>` : ''}<div class="small">${esc(c.agg.rif)}</div></div>`;
+  if (c.mod_form) html += `<h2 class="sec">Modalità di erogazione (Parte IV, punto 3.5)</h2><div class="card">${modTable([...c.mod_form, ...(c.mod_agg || [])])}${c.note_mod ? `<div class="small">${esc(c.note_mod)}</div>` : ''}</div>`;
   if (c.note && c.note.length) html += `<h2 class="sec">Da sapere</h2><div class="card"><ul style="margin:0;padding-left:18px">${c.note.map(n => `<li style="margin:4px 0">${esc(n)}</li>`).join('')}</ul></div>`;
   if (c.transitorio && c.transitorio.length) html += `<h2 class="sec">Formazione pregressa e regime transitorio</h2><div class="card"><ul style="margin:0;padding-left:18px">${c.transitorio.map(n => `<li style="margin:4px 0">${esc(n)}</li>`).join('')}</ul></div>`;
   const links = [];
