@@ -271,6 +271,7 @@ header#top .t1{display:block;-webkit-line-clamp:unset;max-height:2.5em;overflow:
 /* nessun contenuto può allargare la pagina oltre lo schermo */
 html,body{max-width:100%;overflow-x:hidden}
 main{overflow-x:clip;max-width:100%}
+.cred{display:flex;align-items:center;gap:14px}.cred img{width:54px;height:54px;border-radius:13px;flex:none}.cred b{display:block;font-size:1.15rem;margin:1px 0}.cred .small{display:block}
 .out.wrap .row b{white-space:normal;overflow-wrap:anywhere}
 .out.wrap .row span{flex:none}
 .card,.txt,.list a{overflow-wrap:break-word}
@@ -284,7 +285,7 @@ body.root #lt{display:block}
 #lt .lt1{font-size:1.85rem;font-weight:800;line-height:1.12;letter-spacing:-.02em}
 #lt .lt2{font-size:.85rem;opacity:.75;margin-top:5px}
 nav#tabs{left:10px;right:10px;bottom:max(10px,calc(var(--safe-b) - 8px));padding:0 4px;border-radius:30px;border:1px solid var(--tabline);background:var(--tabglass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 8px 28px rgba(0,0,0,.16);view-transition-name:tabs}
-nav#tabs a{padding:8px 0 7px;border-radius:26px;margin:4px 0}
+nav#tabs a{padding:8px 0 7px;border-radius:26px;margin:4px 0;min-width:0;font-size:.64rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav#tabs a.on{background:rgba(0,105,170,.12)}
 main{padding-bottom:calc(96px + var(--safe-b))}
 #toast{bottom:calc(96px + var(--safe-b))}
@@ -379,6 +380,7 @@ details[open]>*:not(summary){animation:dropin .22s ease}
   <a href="#/" data-t="home"><span class="i" style="--m:url(img/tab-cerca.png)"></span>Cerca</a>
   <a href="#/indice" data-t="indice"><span class="i" style="--m:url(img/tab-articoli.png)"></span>Articoli</a>
   <a href="#/allegati" data-t="allegati"><span class="i" style="--m:url(img/tab-allegati.png)"></span>Allegati</a>
+  <a href="#/check" data-t="check"><span class="i" style="--m:url(img/tab-sopralluoghi.png)"></span>Sopralluoghi</a>
   <a href="#/strumenti" data-t="strumenti"><span class="i" style="--m:url(img/tab-strumenti.png)"></span>Strumenti</a>
 </nav>
 <div id="sheet"><div class="bg"></div><div class="pn"><div class="grab"></div><div id="shc"></div></div></div>
@@ -386,7 +388,7 @@ details[open]>*:not(summary){animation:dropin .22s ease}
 <div id="splash"><img src="icons/icon-512.png" alt=""><b>Testo Unico Sulla<br>Sicurezza Sul Lavoro</b><small>D.Lgs. 81/2008 · ed. ottobre 2026</small></div>
 <script>
 'use strict';
-const APPV = '1.8.1';
+const APPV = '1.8.2';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -729,7 +731,7 @@ let HEADT = {t1: '', t2: ''}, FOLLOW = null, SCRL = 0, CKD = null;
 function onScroll() {
   if (SCRL) return;
   SCRL = requestAnimationFrame(() => {
-    SCRL = 0;
+    SCRL = 0; saveTab();
     const y = window.scrollY, lt = $('#lt');
     document.body.classList.toggle('attop', y < (lt.offsetHeight || 0) - 24);
     if (!FOLLOW) return;
@@ -762,8 +764,41 @@ function idxSheet(u) {
 const GC = {articoli: '#0a84ff', allegati: '#5e5ce6', sopralluogo: '#30b158', interpelli: '#af52de', sospensione: '#ff3b30', formazione: '#ff9500', ateco: '#a2845e', impresa: '#30b0c7', preferiti: '#f5b800', impostazioni: '#8e8e93'};
 const gi = (n, sz) => `<span class="gi" style="--c:${GC[n]};--m:url(img/g/${n}.png)${sz ? ';--sz:' + sz + 'px' : ''}"></span>`;
 function emptyState(img, title, text, btn) { return `<div class="emp"><img src="img/ill/${img}.webp" alt=""><b>${title}</b><span>${text}</span>${btn || ''}</div>`; }
-function setTab(t) { document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t)); }
-$('#bk').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+let CURTAB = '', PENDY = null, BACKNAV = false, RESTORING = false;
+function setTab(t) { CURTAB = t; document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === t)); }
+// memoria delle schede: ogni scheda in basso ricorda l'ultima pagina aperta e il punto in cui eri
+const TABS = ['home', 'indice', 'allegati', 'check', 'strumenti'];
+let TMEM = LS.get('tabmem', {}), SCR = {}, TMT = 0;
+function saveTab() {
+  const h = location.hash || '#/';
+  SCR[h] = window.scrollY;
+  if (!TABS.includes(CURTAB)) return;
+  TMEM[CURTAB] = {h, y: window.scrollY};
+  clearTimeout(TMT); TMT = setTimeout(() => LS.set('tabmem', TMEM), 400);
+}
+const isTabRoot = (t, h) => t === 'home' ? !/^#\/[^?]/.test(h) : h === $(`#tabs a[data-t="${t}"]`).getAttribute('href');
+$('#tabs').addEventListener('click', e => {
+  const a = e.target.closest('a[data-t]'); if (!a) return;
+  e.preventDefault();
+  const t = a.dataset.t, root = a.getAttribute('href'), h = location.hash || '#/';
+  if (t === CURTAB) {   // scheda già attiva: come su iOS, torna all'inizio della scheda
+    if (isTabRoot(t, h)) window.scrollTo({top: 0, behavior: 'smooth'}); else location.hash = root;
+    return;
+  }
+  const m = TMEM[t], dest = m && m.h ? m.h : root;
+  PENDY = m && m.h ? m.y : 0;
+  if (dest === h) route(); else location.hash = dest;
+});
+function restoreY(y) {
+  const t0 = Date.now();
+  const tryIt = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max >= y - 2 || Date.now() - t0 > 2000) { window.scrollTo(0, Math.min(y, Math.max(0, max))); setTimeout(() => { RESTORING = false; }, 300); return; }
+    requestAnimationFrame(tryIt);
+  };
+  requestAnimationFrame(tryIt);
+}
+$('#bk').onclick = () => { if (history.length > 1) { BACKNAV = true; history.back(); } else location.hash = '#/'; };
 function sheet(html) { $('#shc').innerHTML = html; $('#sheet').classList.add('on'); }
 function closeSheet() { $('#sheet').classList.remove('on'); }
 $('#sheet .bg').onclick = closeSheet;
@@ -784,6 +819,11 @@ function route() {
   if (!D) return;
   closeSheet();
   const h = location.hash || '#/';
+  let wantY = PENDY; PENDY = null;
+  if (BACKNAV) { BACKNAV = false; if (wantY == null && SCR[h] != null) wantY = SCR[h]; }
+  RESTORING = wantY != null;
+  if (RESTORING) setTimeout(() => restoreY(wantY), 0);
+  setTimeout(saveTab, 2600);
   const [path, qs] = h.slice(1).split('?');
   const p = path.split('/').filter(Boolean).map(decodeURIComponent);
   const q = new URLSearchParams(qs || '');
@@ -966,6 +1006,7 @@ function vHome(v, q) {
     const val = qi.value.trim();
     history.replaceState(null, '', val ? '#/?q=' + encodeURIComponent(val) : '#/');
     qr.innerHTML = val ? searchHTML(val) : homeHTML();
+    saveTab();
   };
   qi.addEventListener('input', () => { clearTimeout(run.h); run.h = setTimeout(run, 180); });
   qi.addEventListener('keydown', e => { if (e.key === 'Enter') { qi.blur(); const d = qr.querySelector('.direct'); if (d) location.hash = d.getAttribute('href'); } });
@@ -989,7 +1030,6 @@ function homeHTML() {
   const app = (h, n, l) => `<a class="app" href="${h}">${gi(n)}<span>${l}</span></a>`;
   return `${cont ? `<div class="cont">${cont}</div>` : ''}
   <div class="grid3">
-    ${app('#/indice', 'articoli', 'Articoli')}${app('#/allegati', 'allegati', 'Allegati')}${app('#/check', 'sopralluogo', 'Sopralluoghi')}
     ${app('#/docs', 'interpelli', 'Interpelli e circolari')}${app('#/sosp', 'sospensione', 'Sospensione')}${app('#/formazione', 'formazione', 'Formazione')}
     ${app('#/ateco', 'ateco', 'Codici ATECO')}${app('#/impresa', 'impresa', 'Cerca impresa')}${app('#/pref', 'preferiti', 'Preferiti')}
   </div>
@@ -1164,7 +1204,7 @@ function vAll(v, n, id) {
 }
 function jump(id) {
   const el = document.getElementById(id);
-  if (!el) return;
+  if (!el || RESTORING) return;   // ritorno su una scheda: vale il punto in cui eri, non il comma del link
   setTimeout(() => {
     window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - $('#top').offsetHeight - 12);
     el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
@@ -1220,7 +1260,6 @@ function vPg(v, pn) {
 function vTools(v) {
   setTab('strumenti'); setHead('Strumenti', '');
   v.innerHTML = `<div class="list">
-    <a class="wi" href="#/check">${gi('sopralluogo')}<span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
     <a class="wi" href="#/sosp">${gi('sospensione')}<span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/impresa">${gi('impresa')}<span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
     <a class="wi" href="#/docs">${gi('interpelli')}<span><b>Interpelli e circolari</b><small>Interpelli, circolari, lettere e note dell’appendice, collegati agli articoli</small></span></a>
@@ -1298,6 +1337,15 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 function parseD(s) { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); }
 
 /* ---------------- info / settings ---------------- */
+const NEWS = [
+  'Nuova scheda <b>Sopralluoghi</b> nella barra in basso.',
+  'Ogni scheda ricorda dove eri: passando dalla checklist all’articolo e ritorno, ritrovi la pagina e il punto esatto (anche la ricerca resta com’era).',
+  'Toccando di nuovo la scheda attiva torni all’inizio della scheda.',
+  'Tornando indietro con ‹ ritrovi la pagina precedente nello stesso punto.',
+  'Cerca: tolti i collegamenti già presenti nella barra in basso.',
+  'Qui sopra: versione installata e ultima versione disponibile.'
+];
+const verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 function vInfo(v) {
   setTab('strumenti'); setHead('Impostazioni e fonti', 'Versione app ' + APPV, {back: true});
   const s = LS.get('set', {fs: 100, th: 'auto'});
@@ -1312,7 +1360,13 @@ function vInfo(v) {
     <div><span class="sw hl-m"></span>Sola ammenda</div>
     <div><span class="sw hl-y"></span>Sanzione amministrativa pecuniaria</div></div>
     <div class="small" style="margin-top:8px">Negli allegati sono colorate solo le disposizioni sanzionate penalmente quando le altre dello stesso allegato sono amministrative; alcuni allegati non sono colorati: fanno fede i riquadri sanzioni e l'articolo sanzionatorio richiamato. Tocca un comma per copiarne il riferimento.</div></div>
-  <div class="card"><b>Uso offline</b><div id="off" class="small" style="margin-top:6px">Verifica in corso…</div><div class="btns"><button class="btn sec" id="upc">Cerca aggiornamenti</button></div></div>
+  <div class="card"><b>Versione e aggiornamenti</b>
+    <div class="out" style="margin-top:8px"><div class="row"><span>Versione installata</span><b>${APPV}</b></div><div class="row"><span>Ultima versione</span><b id="upv">—</b></div></div>
+    <div id="upm" class="small" style="margin-top:6px">Gli aggiornamenti si installano da soli quando apri l’app con la rete.</div>
+    <div class="btns"><button class="btn sec" id="upc">Cerca aggiornamenti</button></div>
+    <details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>Novità della ${APPV}</b></summary><ul class="small" style="margin:6px 0 0;padding-left:18px">${NEWS.map(x => `<li>${x}</li>`).join('')}</ul></details></div>
+  <div class="card"><b>Uso offline</b><div id="off" class="small" style="margin-top:6px">Verifica in corso…</div></div>
+  <div class="card cred"><img src="icons/icon-192.png" alt=""><div><span class="small">App ideata e realizzata da</span><b>Nicolò Barone</b><span class="small">© 2026 · versione ${APPV}</span></div></div>
   <div class="card"><b>Fonte</b><div class="small" style="margin-top:6px">
     Testo: <b>${esc(D.meta.src)}</b>, a cura di ${esc(D.meta.auth)} (<a href="${esc(D.meta.url)}" target="_blank" rel="noopener">8108amatodifiore.it</a>), licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Il testo non riveste carattere di ufficialità: fanno fede la Gazzetta Ufficiale e <a href="https://www.normattiva.it" target="_blank" rel="noopener">Normattiva</a>.<br><br>
     App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Dati ATECO: ISTAT (CC BY 4.0). Accordo Stato-Regioni 17/04/2025: testo pubblicato in G.U. n. 119 del 24/05/2025.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione). PDF dei sopralluoghi: libreria jsPDF (licenza MIT). Interpelli, circolari, lettere circolari e note: dall’appendice del testo coordinato (stessa licenza CC BY-SA 4.0), estratti automaticamente.</div></div>`;
@@ -1321,13 +1375,20 @@ function vInfo(v) {
   v.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { s.hl = b.dataset.hl; LS.set('set', s); applySettings(); vInfo(v); });
   $('#onbb').onclick = () => onboarding();
   offlineStatus();
-  $('#upc').onclick = async () => {
-    if (!('serviceWorker' in navigator)) return toast('Non supportato');
-    const r = await navigator.serviceWorker.getRegistration(); if (!r) return toast('Service worker non attivo');
-    if (r.waiting) { $('#upd').classList.add('on'); return toast('Aggiornamento pronto: tocca “Aggiorna”'); }
-    try { await r.update(); } catch (e) { return toast('Nessuna connessione'); }
-    toast(r.installing ? 'Aggiornamento trovato: si applica appena scaricato…' : r.waiting ? 'Aggiornamento pronto: tocca “Aggiorna”' : 'Nessun aggiornamento disponibile');
+  const check = async manual => {
+    const upv = $('#upv'), upm = $('#upm'); if (!upv) return;
+    let rv = null;
+    try { const t = await (await fetch('sw.js', {cache: 'no-store'})).text(); rv = (t.match(/tu81-(\d+\.\d+(?:\.\d+)?)/) || [])[1] || null; } catch (e) {}
+    if (!rv) { upv.textContent = 'non verificabile'; if (manual) upm.textContent = 'Nessuna connessione: riprova con la rete.'; return; }
+    upv.textContent = rv;
+    if (verCmp(rv, APPV) > 0) {
+      upm.innerHTML = `<b>È disponibile la versione ${esc(rv)}</b>: si sta installando, l’app si ricarica da sola tra pochi secondi.`;
+      const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+      if (r) { if (r.waiting) r.waiting.postMessage('skip'); else r.update().catch(() => {}); }
+    } else upm.textContent = manual ? `Hai già l’ultima versione (${APPV}).` : 'Hai l’ultima versione. Gli aggiornamenti si installano da soli quando apri l’app con la rete.';
   };
+  check(false);
+  $('#upc').onclick = () => { $('#upm').textContent = 'Controllo in corso…'; check(true); };
 }
 async function offlineStatus() {
   const el = $('#off'); if (!el) return;
@@ -1335,7 +1396,7 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 9 + 25 + 136 + Object.keys(D.meta.pg).length;
+    const need = 9 + 26 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
@@ -1414,22 +1475,22 @@ function ckMigrate(C) {
 }
 
 async function vCheck(v, p, q) {
-  const tk = ++RT; setTab('strumenti'); loading(v);
-  let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) { setHead('Sopralluoghi', '', {back: true}); v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; } return; }
+  const tk = ++RT; setTab('check'); loading(v);
+  let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) { setHead('Sopralluoghi', ''); v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; } return; }
   if (tk !== RT) return;
   CKD = C;
   ckMigrate(C);
   if (!p[1]) return vSpList(v, C);
   if (p[1] === 'nuovo') return vSpForm(v, C, null);
   const sp = spGet(p[1]);
-  if (!sp) { setHead('Sopralluogo', '', {back: true}); v.innerHTML = '<div class="empty">Sopralluogo non trovato.<br><a href="#/check">Archivio</a></div>'; return; }
+  if (!sp) { location.replace('#/check'); return; }   // eliminato: torna all'archivio
   if (sp.lav == null) { const S = ckSet(C, sp.set); sp.lav = []; S.m.forEach(mid => C.mod[mid].sub.forEach(s => { if (s.opz && s.i.some(i => sp.s[i.id])) sp.lav.push(s.id); })); spPut(sp); }
   if (p[2] === 'r') return vSpSum(v, C, sp);
   if (p[2] === 'dati') return vSpForm(v, C, sp);
   return vSpCheck(v, C, sp, q);
 }
 function vSpList(v, C) {
-  setHead('Sopralluoghi', 'Archivio salvato solo su questo dispositivo', {back: true});
+  setHead('Sopralluoghi', 'Archivio salvato solo su questo dispositivo');
   const a = spAll().sort((x, y) => (y.data || '').localeCompare(x.data || '') || y.cr - x.cr);
   const row = sp => {
     const S = ckSet(C, sp.set), its = S ? ckVisibleItems(C, sp) : [];

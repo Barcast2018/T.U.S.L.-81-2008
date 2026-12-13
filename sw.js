@@ -2,11 +2,11 @@
 // Per pubblicare una nuova versione (testo o app) basta cambiare VERSION.
 // Le immagini (pagine originali, Accordo, icone) stanno in una cache separata che sopravvive agli aggiornamenti:
 // cambiare ASSETS solo se si modifica un'immagine già esistente con lo stesso nome.
-const VERSION = 'tu81-1.8.1';
+const VERSION = 'tu81-1.8.2';
 const ASSETS = 'tu81-assets-1';
 const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'appidx.json', 'appdoc.json', 'manifest.webmanifest'];
 const STATIC = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'img/tab-cerca.png', 'img/tab-articoli.png', 'img/tab-allegati.png', 'img/tab-strumenti.png',
+  'img/tab-cerca.png', 'img/tab-articoli.png', 'img/tab-allegati.png', 'img/tab-strumenti.png', 'img/tab-sopralluoghi.png',
   'img/g/articoli.png', 'img/g/allegati.png', 'img/g/sopralluogo.png', 'img/g/interpelli.png', 'img/g/sospensione.png', 'img/g/formazione.png', 'img/g/ateco.png', 'img/g/impresa.png', 'img/g/preferiti.png', 'img/g/impostazioni.png',
   'img/ill/checklist.webp', 'img/ill/lente.webp', 'img/ill/cantiere.webp', 'img/ill/libro.webp', 'img/ill/stella.webp', 'img/ill/telefono.webp', 'img/ill/documenti.webp', 'vendor/jspdf-2.5.2.umd.min.js'];
 
@@ -46,6 +46,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;   // controllo della versione: sempre dalla rete
   e.respondWith((async () => {
     const c = await caches.open(VERSION), a = await caches.open(ASSETS);
     const hit = await c.match(req, {ignoreSearch: true}) || await a.match(req, {ignoreSearch: true}) || (req.mode === 'navigate' ? await c.match('index.html') : null);
