@@ -1,7 +1,9 @@
 // TU 81/08 tascabile - service worker
 // Per pubblicare una nuova versione (testo o app) basta cambiare VERSION.
-const VERSION = 'tu81-1.0.0';
-const CORE = ['./', 'index.html', 'data.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'tu81-1.1.0';
+const CORE = ['./', 'index.html', 'data.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'img/tab-cerca.png', 'img/tab-articoli.png', 'img/tab-allegati.png', 'img/tab-sanzioni.png', 'img/tab-strumenti.png',
+  'img/articoli.png', 'img/allegati.png', 'img/sanzioni.png', 'img/sospensione.png', 'img/termini.png', 'img/preferiti.png', 'img/impostazioni.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
