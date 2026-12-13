@@ -208,6 +208,29 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 .cksum .tag{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff}
 .cksum .tag.P{background:#b3261e}.cksum .tag.A{background:#a36a00}
 .cksum .small{font-size:.8rem}
+.cksub{padding:10px 14px 4px;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tx2);border-top:1px solid var(--line);background:var(--bg)}
+.frm{margin:12px 14px;display:flex;flex-direction:column;gap:10px}
+.frm label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--tx2)}
+.frm label small{font-weight:400}
+.frm input{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);-webkit-appearance:none;min-height:44px;box-sizing:border-box}
+.cksets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px 6px}
+.ckset{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font:inherit;display:flex;flex-direction:column;gap:3px}
+.ckset b{font-size:.9rem}.ckset small{font-size:.74rem;color:var(--tx2)}
+.ckset.on{border-color:var(--blue);background:rgba(0,105,170,.08)}
+.ckset:disabled{opacity:.45}
+.ckmac{margin:0 14px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ckmt{padding:10px 14px;font-weight:700;font-size:.9rem}
+.cklav{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.9rem}
+.cklav input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.cklav span{display:flex;flex-direction:column}
+.cklav small{color:var(--tx2);font-size:.74rem}
+.cklav.fix>span:first-child{width:22px;text-align:center;color:#2e7d32;font-weight:700;flex:none}
+.cklav.fix{color:var(--tx2)}
+.frmbtn{margin:16px 14px 24px;display:flex;flex-direction:column;gap:10px}
+.frmbtn .btn{padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-weight:600}
+.frmbtn .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.frmbtn .btn.pri:disabled{opacity:.4}
+.frmbtn .btn.danger{color:#b3261e;border-color:#e6b8b5}
 </style>
 </head>
 <body>
@@ -225,7 +248,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.4.0';
+const APPV = '1.5.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -595,7 +618,7 @@ function route() {
       case 'formazione': return p[1] ? vFormCard(v, p[1]) : vForm(v, q);
       case 'asr': return vAsr(v, p[1]);
       case 'ateco': return vAteco(v, q);
-      case 'check': return vCheck(v, p[1], q);
+      case 'check': return vCheck(v, p, q);
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
   v.innerHTML = '<div class="empty">Pagina non trovata</div>';
@@ -650,7 +673,7 @@ function homeHTML() {
     <a class="tile" href="#/calc"><img class="i" src="img/termini.png" alt=""><span><b>Termini 758/94</b><small>Scadenze e somma</small></span></a>
     <a class="tile" href="#/formazione"><img class="i" src="img/formazione.png" alt=""><span><b>Formazione</b><small>Accordo Stato-Regioni 2025</small></span></a>
     <a class="tile" href="#/ateco"><img class="i" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>2025 e 2007, classe di rischio</small></span></a>
-    <a class="tile" href="#/check"><img class="i" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo</b><small>Checklist cantiere e sanzioni</small></span></a>
+    <a class="tile" href="#/check"><img class="i" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo</b><small>Archivio e checklist per settore</small></span></a>
     <a class="tile" href="#/pref"><img class="i" src="img/preferiti.png" alt=""><span><b>Preferiti</b><small>${LS.get('fav', []).length} salvati</small></span></a>
   </div>
   ${rec.length ? `<h2 class="sec">Consultati di recente</h2><div class="list">${rec.map(r => `<a href="${r.h}">${esc(r.l)}<small>${esc(r.s || '')}</small></a>`).join('')}</div>` : ''}`;
@@ -901,7 +924,7 @@ function vSanz(v, q) {
 function vTools(v) {
   setTab('strumenti'); setHead('Strumenti', '');
   v.innerHTML = `<div class="list">
-    <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluogo in cantiere</b><small>Checklist con norme, sanzioni e riepilogo da copiare</small></span></a>
+    <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
     <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/calc"><img class="lic" src="img/termini.png" alt=""><span><b>Termini e somma 758/94</b><small>Scadenza prescrizione, verifica, ammissione al pagamento, comunicazioni al PM</small></span></a>
     <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
@@ -1053,11 +1076,16 @@ async function offlineStatus() {
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
 
-/* ---------------- sopralluogo in cantiere (checklist) ---------------- */
-// Lo stato resta solo su questo dispositivo (localStorage). Le sanzioni sono ricavate dai riquadri del testo.
-const CK_KEY = 'check1';
-function ckState() { const s = LS.get(CK_KEY, null); return s && s.s ? s : {s: {}, n: {}, t: Date.now()}; }
-function ckSave(s) { LS.set(CK_KEY, s); }
+/* ---------------- sopralluoghi (archivio + checklist per settore) ---------------- */
+// Tutto resta solo su questo dispositivo (localStorage). Le sanzioni sono ricavate dai riquadri del testo.
+const SP_KEY = 'sopr';
+function spAll() { const a = LS.get(SP_KEY, []); return Array.isArray(a) ? a : []; }
+function spSaveAll(a) { LS.set(SP_KEY, a); }
+function spGet(id) { return spAll().find(x => x.id === id); }
+function spPut(sp) { const a = spAll(); const i = a.findIndex(x => x.id === sp.id); sp.up = Date.now(); if (i >= 0) a[i] = sp; else a.push(sp); spSaveAll(a); }
+function spDel(id) { spSaveAll(spAll().filter(x => x.id !== id)); }
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtISO = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || ''); };
 // testo del riquadro senza richiami di nota (anche quelli non marcati come apice: "sei mesi 179 o ammenda")
 function eplain(e) {
   return e.l.map(l => l.filter(x => !/s/.test(x[1] || '')).map(x => x[0]).join('')).join(' ').replace(/\s+/g, ' ')
@@ -1069,12 +1097,31 @@ function ckEntries(p) {
   const es = m[id] || m['c' + commaOf(id)] || m['*'] || [];
   return es.filter(e => /^(art|all)/i.test(e.raw.trim()));
 }
+// per le voci legate a un punto/gruppo dell'All. V o VI tiene solo i riquadri che riguardano quel punto
+function ckEntriesFor(it, p) {
+  const es = ckEntries(p);
+  if (!it.og || !/^(V|VI):/.test(it.og) || es.length < 2) return es;
+  const grp = it.og.split(':')[1];
+  const pt = it.all && it.all.split('/')[1] ? it.all.split('/')[1].replace(/^p(II-)?/, '') : null;
+  const inList = e => { const m = /limitatamente ai punti\s+([\d.,\se]+?)\s*,?\s*dell/i.exec(e.raw); return m ? m[1].split(/[,\s]+|\be\b/).map(x => x.replace(/\.$/, '')).filter(x => /^\d/.test(x)) : null; };
+  const res = es.filter(e => {
+    const L = inList(e);
+    if (!L) return true;                                         // riquadro residuale ("diversi da quelli…")
+    return pt && pt.split('.').length > 2 ? L.includes(pt) : L.some(x => x === grp || x.startsWith(grp + '.'));
+  });
+  if (pt && pt.split('.').length > 2) {                          // punto preciso: penale se elencato, altrimenti residuale
+    const pen = res.filter(e => inList(e));
+    return pen.length ? pen : res.filter(e => !inList(e));
+  }
+  return res.length ? res : es;
+}
 function ckRef(p) {
   const [a, id] = p.split(':'); const co = commaOf(id), le = id.slice(co.length + 2);
   return 'Art. ' + a + ', co. ' + co + (le ? ', lett. ' + le + ')' : '');
 }
 function ckHref(p) { const [a, id] = p.split(':'); return '#/art/' + a + '/' + id; }
 function ckAllHref(x) { const [n, pid] = x.split('/'); return '#/all/' + n + (pid ? '/' + pid : ''); }
+function ckAllLabel(x) { const [n, pid] = x.split('/'); return 'All. ' + n + (pid ? ', p. ' + pid.replace(/^p(II-)?/, (m, ii) => ii ? 'II ' : '') : ''); }
 function ckAmountText(e) {
   const out = [];
   e.lam.forEach(am => am.a.forEach(a => {
@@ -1083,88 +1130,183 @@ function ckAmountText(e) {
   }));
   return out;
 }
-const CK_OMO = {'70:c2': ['87', 'c5'], '71:c3': ['87', 'c6'], '96:c1-a': ['159', 'c3']};
-function ckItems(C) { const r = []; C.sez.forEach(s => s.i.forEach(i => r.push(Object.assign({sez: s}, i)))); return r; }
+const CK_OMO_ALL = {IV: ['68', 'c2'], V: ['87', 'c5'], VI: ['87', 'c6']};
+const CK_OMO_P = {'96:c1-a': ['159', 'c3']};
+function ckOmo(p, og) { if (og) return CK_OMO_ALL[og.split(':')[0]] || null; return CK_OMO_P[p] || null; }
+function ckSet(C, sid) { return C.set.find(s => s.id === sid); }
+// struttura visibile del sopralluogo: [{m, t, subs:[{sub, items}]}]
+function ckTree(C, sp) {
+  const S = ckSet(C, sp.set); if (!S) return [];
+  return S.m.map(mid => { const M = C.mod[mid]; return {id: mid, t: M.t, subs: M.sub.filter(s => !s.opz || (sp.lav || []).includes(s.id))}; }).filter(x => x.subs.length);
+}
+function ckVisibleItems(C, sp) { const r = []; ckTree(C, sp).forEach(m => m.subs.forEach(s => s.i.forEach(i => r.push(i)))); return r; }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ckMigrate(C) {
+  const old = LS.get('check1', null);
+  if (!old || !old.s || !Object.keys(old.s).length) { if (old) LS.set('check1', null); return; }
+  const lav = []; ckSet(C, 'edil').m.forEach(mid => C.mod[mid].sub.forEach(s => { if (s.opz && s.i.some(i => old.s[i.id])) lav.push(s.id); }));
+  const sp = {id: newId(), tit: 'Sopralluogo (versione precedente)', data: todayISO(), ind: '', set: 'edil', lav, s: old.s, n: old.n || {}, cr: old.t || Date.now(), mig: 1};
+  spPut(sp); LS.set('check1', null);
+}
 
-async function vCheck(v, sub, q) {
-  const tk = ++RT; setTab('strumenti'); setHead('Sopralluogo cantiere', 'Checklist · salvata solo su questo dispositivo', {back: true}); loading(v);
-  let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+async function vCheck(v, p, q) {
+  const tk = ++RT; setTab('strumenti'); loading(v);
+  let C; try { C = await lazy('checklist'); } catch (e) { if (tk === RT) { setHead('Sopralluoghi', '', {back: true}); v.innerHTML = '<div class="empty">Checklist non disponibile offline: apri l’app una volta con la rete.</div>'; } return; }
   if (tk !== RT) return;
-  if (sub === 'r') return vCheckSum(v, C);
-  const st = ckState(), items = ckItems(C);
+  ckMigrate(C);
+  if (!p[1]) return vSpList(v, C);
+  if (p[1] === 'nuovo') return vSpForm(v, C, null);
+  const sp = spGet(p[1]);
+  if (!sp) { setHead('Sopralluogo', '', {back: true}); v.innerHTML = '<div class="empty">Sopralluogo non trovato.<br><a href="#/check">Archivio</a></div>'; return; }
+  if (sp.lav == null) { const S = ckSet(C, sp.set); sp.lav = []; S.m.forEach(mid => C.mod[mid].sub.forEach(s => { if (s.opz && s.i.some(i => sp.s[i.id])) sp.lav.push(s.id); })); spPut(sp); }
+  if (p[2] === 'r') return vSpSum(v, C, sp);
+  if (p[2] === 'dati') return vSpForm(v, C, sp);
+  return vSpCheck(v, C, sp, q);
+}
+function vSpList(v, C) {
+  setHead('Sopralluoghi', 'Archivio salvato solo su questo dispositivo', {back: true});
+  const a = spAll().sort((x, y) => (y.data || '').localeCompare(x.data || '') || y.cr - x.cr);
+  const row = sp => {
+    const S = ckSet(C, sp.set), its = S ? ckVisibleItems(C, sp) : [];
+    const ko = its.filter(i => sp.s[i.id] === 'ko').length, done = its.filter(i => sp.s[i.id]).length;
+    return `<a href="#/check/${sp.id}"><b>${esc(sp.tit || 'Senza titolo')}</b><small>${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>${esc(S ? S.t : sp.set)} · ${done}/${its.length} valutate${ko ? ` · <b class="kored">${ko} non conformi</b>` : ''}</small></a>`;
+  };
+  v.innerHTML = `<div class="ckbar"><div><b>${a.length}</b> sopralluog${a.length === 1 ? 'o' : 'hi'}</div><div class="ckacts"><a class="btn pri" href="#/check/nuovo">+ Nuovo sopralluogo</a></div></div>
+    ${a.length ? `<div class="list">${a.map(row).join('')}</div>` : '<div class="empty">Nessun sopralluogo salvato.<br>Tocca “Nuovo sopralluogo” per iniziare.</div>'}
+    <div class="hint">Titolo, data, indirizzo, esiti e osservazioni restano sul telefono e non vengono inviati. Disinstallando l’app o cancellando i dati del sito l’archivio si perde.</div>`;
+}
+function vSpForm(v, C, sp) {
+  const edit = !!sp;
+  setHead(edit ? 'Dati del sopralluogo' : 'Nuovo sopralluogo', edit ? (sp.tit || '') : 'Titolo, settore e lavorazioni presenti', {back: true});
+  const st = {set: edit ? sp.set : null, lav: new Set(edit ? sp.lav || [] : [])};
+  const lavHTML = () => {
+    const S = ckSet(C, st.set); if (!S) return '';
+    return `<h2 class="sec">Lavorazioni presenti</h2><div class="hint">Le voci sempre necessarie sono già incluse; spunta solo ciò che è presente in questo sopralluogo.</div>` + S.m.map(mid => {
+      const M = C.mod[mid];
+      const rows = M.sub.map(s => s.opz ? `<label class="cklav"><input type="checkbox" data-sub="${s.id}" ${st.lav.has(s.id) ? 'checked' : ''}><span>${esc(s.t)}<small>${s.i.length} voc${s.i.length === 1 ? 'e' : 'i'}</small></span></label>`
+        : `<div class="cklav fix"><span>✓</span><span>${esc(s.t)}<small>sempre inclusa · ${s.i.length} voc${s.i.length === 1 ? 'e' : 'i'}</small></span></div>`).join('');
+      return `<div class="ckmac"><div class="ckmt">${esc(M.t)}</div>${rows}</div>`;
+    }).join('');
+  };
+  const render = () => {
+    v.innerHTML = `<div class="frm">
+      <label>Titolo<input id="sp-tit" maxlength="120" placeholder="es. Cantiere via Roma – ristrutturazione" value="${esc(edit ? sp.tit : '')}"></label>
+      <label>Data<input id="sp-data" type="date" value="${esc(edit ? sp.data : todayISO())}"></label>
+      <label>Indirizzo della sede operativa <small>(facoltativo)</small><input id="sp-ind" maxlength="160" placeholder="es. Via Roma 10, Lucca" value="${esc(edit ? sp.ind || '' : '')}"></label>
+      </div>
+      <h2 class="sec">Settore</h2>
+      <div class="cksets">${C.set.map(S => { const ok = S.m.length > 0, dis = !ok || (edit && S.id !== sp.set);
+        return `<button class="ckset ${st.set === S.id ? 'on' : ''}" data-set="${S.id}" ${dis ? 'disabled' : ''}><b>${esc(S.t)}</b><small>${ok ? esc(S.d) : 'In preparazione'}</small></button>`; }).join('')}</div>
+      <div id="sp-lav">${lavHTML()}</div>
+      <div class="frmbtn"><button class="btn pri" id="sp-ok" ${st.set ? '' : 'disabled'}>${edit ? 'Salva' : 'Crea sopralluogo'}</button>${edit ? '<button class="btn danger" id="sp-del">Elimina sopralluogo</button>' : ''}</div>`;
+  };
+  const keep = () => { const g = id => ($('#' + id) || {}).value; return {tit: g('sp-tit'), data: g('sp-data'), ind: g('sp-ind')}; };
+  render();
+  v.onclick = ev => {
+    const sb = ev.target.closest('.ckset');
+    if (sb && !sb.disabled) {
+      const k = keep(); st.set = sb.dataset.set; st.lav = new Set(); const S = ckSet(C, st.set);
+      S.m.forEach(mid => C.mod[mid].sub.forEach(s => { if (s.opz && s.d) st.lav.add(s.id); }));
+      render(); $('#sp-tit').value = k.tit; $('#sp-data').value = k.data; $('#sp-ind').value = k.ind; return;
+    }
+    if (ev.target.id === 'sp-ok') {
+      const k = keep(); if (!st.set) return;
+      const o = edit ? sp : {id: newId(), s: {}, n: {}, cr: Date.now(), set: st.set};
+      o.tit = (k.tit || '').trim() || 'Sopralluogo del ' + fmtISO(k.data || todayISO());
+      o.data = k.data || todayISO(); o.ind = (k.ind || '').trim(); o.lav = [...st.lav];
+      spPut(o); location.hash = '#/check/' + o.id; return;
+    }
+    if (ev.target.id === 'sp-del') {
+      if (confirm('Eliminare definitivamente questo sopralluogo con esiti e osservazioni?')) { spDel(sp.id); location.hash = '#/check'; }
+    }
+  };
+  v.onchange = ev => { const c = ev.target.closest('input[data-sub]'); if (c) { if (c.checked) st.lav.add(c.dataset.sub); else st.lav.delete(c.dataset.sub); } };
+}
+function vSpCheck(v, C, sp, q) {
+  setHead(sp.tit || 'Sopralluogo', fmtISO(sp.data) + (sp.ind ? ' · ' + sp.ind : ''), {back: true});
+  const tree = ckTree(C, sp), items = ckVisibleItems(C, sp);
   const f = q.get('f') || 'tutte';
-  const cnt = {ok: 0, ko: 0, na: 0}; items.forEach(i => { if (st.s[i.id]) cnt[st.s[i.id]]++; });
+  const cnt = {ok: 0, ko: 0, na: 0}; items.forEach(i => { if (sp.s[i.id]) cnt[sp.s[i.id]]++; });
   const done = cnt.ok + cnt.ko + cnt.na;
   const itemHTML = i => {
-    const s = st.s[i.id] || '';
-    const refs = i.p.map(p => `<a class="chip" href="${ckHref(p)}">${esc(ckRef(p))}</a>`).join('') + (i.all ? `<a class="chip" href="${ckAllHref(i.all)}">All. ${esc(i.all.replace(/\/p/, ' p. '))}</a>` : '');
+    const s = sp.s[i.id] || '';
+    const refs = i.p.map(p => `<a class="chip" href="${ckHref(p)}">${esc(ckRef(p))}</a>`).join('') + (i.all ? `<a class="chip" href="${ckAllHref(i.all)}">${esc(ckAllLabel(i.all))}</a>` : '');
     let ko = '';
     if (s === 'ko') {
-      const es = i.p.flatMap(ckEntries);
+      const es = i.p.flatMap(p => ckEntriesFor(i, p));
       ko = `<div class="ckko">${es.length ? es.map(e => `<a class="sb ${e.kind}" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)} <small>(${esc(e.dest.replace(/^Sanzioni\s*/i, ''))})</small></a>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
-        <textarea data-note="${i.id}" rows="2" placeholder="Osservazioni (es. zona, piano, lato). Evita nomi e dati personali.">${esc(st.n[i.id] || '')}</textarea></div>`;
+        <textarea data-note="${i.id}" rows="2" placeholder="Osservazioni (es. zona, macchina, lato). Evita nomi e dati personali.">${esc(sp.n[i.id] || '')}</textarea></div>`;
     }
     return `<div class="ckit ${s}" id="ck-${i.id}"><div class="ckt">${esc(i.t)}</div><div class="ckrefs">${refs}</div>
       <div class="ckbtn" data-id="${i.id}"><button data-v="ok" class="${s === 'ok' ? 'on' : ''}">✓ Conforme</button><button data-v="ko" class="${s === 'ko' ? 'on' : ''}">✗ Non conforme</button><button data-v="na" class="${s === 'na' ? 'on' : ''}">N.A.</button></div>${ko}</div>`;
   };
-  const show = i => f === 'tutte' || (f === 'da' && !st.s[i.id]) || (f === 'ko' && st.s[i.id] === 'ko');
+  const show = i => f === 'tutte' || (f === 'da' && !sp.s[i.id]) || (f === 'ko' && sp.s[i.id] === 'ko');
+  const open = LS.get('ckopen', {});
   v.innerHTML = `<div class="ckbar"><div><b>${done}</b> / ${items.length} valutate · <b class="kored">${cnt.ko}</b> non conformi</div>
-    <div class="ckacts"><a class="btn pri" href="#/check/r">Riepilogo${cnt.ko ? ' (' + cnt.ko + ')' : ''}</a><button class="btn" id="cknew">Nuovo</button></div></div>
-    <div class="seg ckf">${[['tutte', 'Tutte'], ['da', 'Da valutare'], ['ko', 'Non conformi']].map(([k, l]) => `<a href="#/check?f=${k}" class="${f === k ? 'on' : ''}">${l}</a>`).join('')}</div>
-    <div class="hint">Iniziato il ${fmtIt(new Date(st.t))}. Per ogni voce: tocca il riferimento per leggere la norma; con “Non conforme” compaiono le sanzioni del testo e le osservazioni.</div>
-    ${C.sez.map(s => { const its = s.i.filter(show); if (!its.length) return ''; const k = s.i.filter(i => st.s[i.id] === 'ko').length, d = s.i.filter(i => st.s[i.id]).length;
-      return `<details class="cksec" ${f !== 'tutte' || d < s.i.length ? 'open' : ''}><summary>${esc(s.t)}<span class="ckc">${d}/${s.i.length}${k ? ` · <b class="kored">${k} ✗</b>` : ''}</span></summary>${its.map(itemHTML).join('')}</details>`; }).join('') || '<div class="empty">Nessuna voce in questo filtro.</div>'}`;
+    <div class="ckacts"><a class="btn pri" href="#/check/${sp.id}/r">Riepilogo${cnt.ko ? ' (' + cnt.ko + ')' : ''}</a><a class="btn" href="#/check/${sp.id}/dati">Dati</a></div></div>
+    <div class="seg ckf">${[['tutte', 'Tutte'], ['da', 'Da valutare'], ['ko', 'Non conformi']].map(([k, l]) => `<a href="#/check/${sp.id}?f=${k}" class="${f === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+    ${tree.map(m => {
+      const all = m.subs.flatMap(s => s.i), its = all.filter(show); if (!its.length) return '';
+      const k = all.filter(i => sp.s[i.id] === 'ko').length, d = all.filter(i => sp.s[i.id]).length;
+      const isOpen = f !== 'tutte' || open[sp.id + m.id] === true;
+      return `<details class="cksec" data-m="${m.id}" ${isOpen ? 'open' : ''}><summary>${esc(m.t)}<span class="ckc">${d}/${all.length}${k ? ` · <b class="kored">${k} ✗</b>` : ''}</span></summary>
+        ${m.subs.map(s => { const si = s.i.filter(show); return si.length ? `<div class="cksub">${esc(s.t)}</div>${si.map(itemHTML).join('')}` : ''; }).join('')}</details>`;
+    }).join('') || '<div class="empty">Nessuna voce in questo filtro.</div>'}
+    <div class="hint">Per aggiungere o togliere lavorazioni tocca “Dati”. Tocca un riferimento per leggere la norma.</div>`;
   v.onclick = ev => {
     const b = ev.target.closest('.ckbtn button');
-    if (b) {
-      const id = b.parentNode.dataset.id, val = b.dataset.v, s = ckState();
-      if (s.s[id] === val) delete s.s[id]; else s.s[id] = val;
-      ckSave(s); const y = $('#view').scrollTop; vCheckRerender(v, q, y); return;
-    }
-    if (ev.target.id === 'cknew') {
-      if (confirm('Cancellare esiti e osservazioni e iniziare un nuovo sopralluogo?')) { LS.set(CK_KEY, null); vCheckRerender(v, q, 0); }
-    }
+    if (!b) return;
+    const id = b.parentNode.dataset.id, val = b.dataset.v, cur = spGet(sp.id);
+    if (cur.s[id] === val) delete cur.s[id]; else cur.s[id] = val;
+    spPut(cur); const y = $('#view').scrollTop; vSpCheck(v, C, cur, q); $('#view').scrollTop = y;
   };
-  v.oninput = ev => { const t = ev.target.closest('textarea[data-note]'); if (!t) return; const s = ckState(); s.n[t.dataset.note] = t.value; ckSave(s); };
+  v.oninput = ev => { const t = ev.target.closest('textarea[data-note]'); if (!t) return; const cur = spGet(sp.id); cur.n[t.dataset.note] = t.value; spPut(cur); };
+  v.querySelectorAll('details.cksec').forEach(d => d.addEventListener('toggle', () => { if (f !== 'tutte') return; const o = LS.get('ckopen', {}); o[sp.id + d.dataset.m] = d.open; LS.set('ckopen', o); }));
 }
-function vCheckRerender(v, q, y) { vCheck(v, null, q).then(() => { $('#view').scrollTop = y; }); }
-
-function ckViolations(C) {
-  const st = ckState(), items = ckItems(C).filter(i => st.s[i.id] === 'ko');
+function ckViolations(C, sp) {
+  const items = ckVisibleItems(C, sp).filter(i => sp.s[i.id] === 'ko');
   const V = new Map();
   for (const i of items) for (const p of i.p) {
-    if (!V.has(p)) V.set(p, {p, items: []});
-    V.get(p).items.push(i);
+    // stessa categoria omogenea = unica violazione, distinta però per natura (penale/amministrativa: art. 87, co. 5-6)
+    const nat = i.og ? [...new Set(ckEntriesFor(i, p).map(e => e.kind))].sort().join('') : '';
+    const key = p + (i.og ? '|' + i.og + '|' + nat : '');
+    if (!V.has(key)) V.set(key, {p, og: i.og || null, items: []});
+    V.get(key).items.push(i);
   }
-  return {st, list: [...V.values()].sort((a, b) => { const [x, xi] = a.p.split(':'), [y, yi] = b.p.split(':'); return (parseInt(x) - parseInt(y)) || xi.localeCompare(yi, 'it', {numeric: true}); })};
+  const num = s => s.split(/[.:-]/).map(x => isNaN(+x) ? x : String(+x).padStart(4, '0')).join('.');
+  return [...V.values()].sort((a, b) => { const [x] = a.p.split(':'), [y] = b.p.split(':'); return (parseInt(x) - parseInt(y)) || num(a.p).localeCompare(num(b.p)) || (a.og || '').localeCompare(b.og || '', 'it', {numeric: true}); });
 }
-function vCheckSum(v, C) {
-  setHead('Riepilogo sopralluogo', 'Non conformità e sanzioni dal testo', {back: true});
-  const {st, list} = ckViolations(C);
-  if (!list.length) { v.innerHTML = '<div class="empty">Nessuna voce segnata come non conforme.<br><a href="#/check">Torna alla checklist</a></div>'; return; }
-  const omo = p => { const o = CK_OMO[p]; return o ? `<div class="relnote">Categoria omogenea: più precetti violati dello stesso gruppo valgono come unica violazione (<a href="#/art/${o[0]}/${o[1]}">art. ${o[0]}, co. ${o[1].slice(1)}</a>); precisare comunque i singoli precetti.</div>` : ''; };
+function ckOgLabel(og) { return og ? 'All. ' + og.replace(':', (og.startsWith('V:') ? ', parte II' : '') + ', punto ') : ''; }
+function ckVLabel(x) { return ckRef(x.p) + (x.og ? ' – ' + ckOgLabel(x.og) : ''); }
+function vSpSum(v, C, sp) {
+  setHead('Riepilogo', sp.tit || '', {back: true});
+  const list = ckViolations(C, sp);
+  if (!list.length) { v.innerHTML = `<div class="empty">Nessuna voce segnata come non conforme.<br><a href="#/check/${sp.id}">Torna alla checklist</a></div>`; return; }
+  const omo = x => { const o = ckOmo(x.p, x.og); if (!o) return ''; const many = x.items.length > 1;
+    return `<div class="relnote">Categoria omogenea (<a href="#/art/${o[0]}/${o[1]}">art. ${o[0]}, co. ${o[1].slice(1)}</a>): ${many ? 'le ' + x.items.length + ' voci di questo gruppo costituiscono <b>un’unica violazione</b>' : 'altri precetti dello stesso gruppo costituirebbero un’unica violazione'}; precisare in contestazione i singoli precetti violati.</div>`; };
   let nP = 0, nA = 0;
   const cards = list.map((x, k) => {
-    const es = ckEntries(x.p);
+    const es = [...new Set(x.items.flatMap(i => ckEntriesFor(i, x.p)))];
     if (es.some(e => e.kind === 'P')) nP++; else if (es.length) nA++;
-    return `<section class="cksum"><div class="ckh"><span class="ckn">${k + 1}</span><a href="${ckHref(x.p)}">${esc(ckRef(x.p))}</a></div>
-      <ul>${x.items.map(i => `<li>${esc(i.t)}${st.n[i.id] ? `<br><small>${esc(st.n[i.id])}</small>` : ''}</li>`).join('')}</ul>
+    return `<section class="cksum"><div class="ckh"><span class="ckn">${k + 1}</span><a href="${ckHref(x.p)}">${esc(ckVLabel(x))}</a></div>
+      <ul>${x.items.map(i => `<li>${esc(i.t)}${sp.n[i.id] ? `<br><small>${esc(sp.n[i.id])}</small>` : ''}</li>`).join('')}</ul>
       ${es.length ? es.map(e => `<div class="ent"><div class="ln"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> <small>${esc(e.dest.replace(/^Sanzioni\s*/i, ''))}</small></div><div class="ln">${esc(eplain(e))}</div>${calcLines(e)}<a class="small" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">Vai al riquadro ›</a></div>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
-      ${omo(x.p)}</section>`;
+      ${omo(x)}</section>`;
   }).join('');
-  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> precetti violati · ${nP} penali · ${nA} amministrativi</div><div class="ckacts"><button class="btn pri" id="ckcopy">Copia testo</button><a class="btn" href="#/check">Checklist</a></div></div>
-    <div class="hint">Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Quando un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
-  v.onclick = ev => { if (ev.target.id === 'ckcopy') copy(ckText(list, st)); };
+  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> violazioni · ${nP} penali · ${nA} amministrative</div><div class="ckacts"><button class="btn pri" id="ckcopy">Copia testo</button><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
+    <div class="hint">${esc(sp.tit || '')} · ${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Se un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
+  v.onclick = ev => { if (ev.target.id === 'ckcopy') copy(ckText(list, sp)); };
 }
-function ckText(list, st) {
-  const L = ['SOPRALLUOGO DEL ' + fmtIt(new Date(st.t)) + ' – NON CONFORMITÀ RILEVATE (D.Lgs. 81/2008)', ''];
+function ckText(list, sp) {
+  const L = [(sp.tit || 'Sopralluogo').toUpperCase(), 'Data: ' + fmtISO(sp.data) + (sp.ind ? ' – Sede operativa: ' + sp.ind : ''), 'Non conformità rilevate (D.Lgs. 81/2008)', ''];
   list.forEach((x, k) => {
-    L.push((k + 1) + ') Violazione dell’' + ckRef(x.p).replace(/^Art\./, 'art.') + ' D.Lgs. 81/2008');
-    x.items.forEach(i => L.push('   Riscontro: ' + i.t + (st.n[i.id] ? ' – ' + st.n[i.id] : '')));
-    const es = ckEntries(x.p);
+    L.push((k + 1) + ') Violazione dell’' + ckRef(x.p).replace(/^Art\./, 'art.') + ' D.Lgs. 81/2008' + (x.og ? ', in relazione all’' + ckOgLabel(x.og).replace(/^All\./, 'Allegato') : ''));
+    x.items.forEach(i => L.push('   Riscontro: ' + i.t + (sp.n[i.id] ? ' – ' + sp.n[i.id] : '')));
+    const es = [...new Set(x.items.flatMap(i => ckEntriesFor(i, x.p)))];
     if (!es.length) L.push('   Sanzione: nessun riquadro collegato nel testo – verificare.');
     es.forEach(e => { L.push('   Sanzione (' + e.dest.replace(/^Sanzioni\s*/i, '') + '): ' + eplain(e)); ckAmountText(e).forEach(t => L.push('   → ' + t)); });
-    const o = CK_OMO[x.p]; if (o) L.push('   Nota: categoria omogenea, art. ' + o[0] + ', co. ' + o[1].slice(1) + ' D.Lgs. 81/2008.');
+    const o = ckOmo(x.p, x.og);
+    if (o) L.push('   Nota: categoria omogenea, art. ' + o[0] + ', co. ' + o[1].slice(1) + ' D.Lgs. 81/2008' + (x.items.length > 1 ? ' – unica violazione per le voci sopra indicate.' : '.'));
     L.push('');
   });
   return L.join('\n');
