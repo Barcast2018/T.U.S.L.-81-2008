@@ -1,6 +1,6 @@
 # Testo Unico Sulla Sicurezza Sul Lavoro
 
-App web installabile per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I), termini della procedura ex D.Lgs. 758/1994, formazione secondo l'Accordo Stato-Regioni 17/04/2025 e consultazione dei codici ATECO 2025/2007 con classe di rischio.
+App web installabile per consultare offline su iPhone il **D.Lgs. 9 aprile 2008, n. 81**: articoli, allegati, riquadri sanzionatori, sospensione dell'attività (art. 14 e Allegato I), formazione secondo l'Accordo Stato-Regioni 17/04/2025 e consultazione dei codici ATECO 2025/2007 con classe di rischio.
 
 Non usa App Store, server o account: è una pagina statica. Una volta installata funziona senza rete.
 
