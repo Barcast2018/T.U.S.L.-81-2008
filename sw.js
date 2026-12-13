@@ -1,25 +1,41 @@
 // TU 81/08 tascabile - service worker
 // Per pubblicare una nuova versione (testo o app) basta cambiare VERSION.
-const VERSION = 'tu81-1.5.0';
-const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+// Le immagini (pagine originali, Accordo, icone) stanno in una cache separata che sopravvive agli aggiornamenti:
+// cambiare ASSETS solo se si modifica un'immagine già esistente con lo stesso nome.
+const VERSION = 'tu81-1.5.1';
+const ASSETS = 'tu81-assets-1';
+const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'manifest.webmanifest'];
+const STATIC = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'img/tab-cerca.png', 'img/tab-articoli.png', 'img/tab-allegati.png', 'img/tab-sanzioni.png', 'img/tab-strumenti.png',
   'img/articoli.png', 'img/allegati.png', 'img/sanzioni.png', 'img/sospensione.png', 'img/termini.png', 'img/preferiti.png', 'img/impostazioni.png', 'img/formazione.png', 'img/ateco.png', 'img/sopralluogo.png'];
+
+// scarica in parallelo (max n alla volta)
+async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({length: n}, async () => { while (i < list.length) { const x = list[i++]; try { await fn(x); } catch (err) {} } })); }
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
-    await c.addAll(CORE);
-    // immagini delle pagine originali (tabelle e figure), elencate in data.json
+    // testi e dati: sempre aggiornati (richiesta condizionata: se il file non è cambiato il server risponde 304)
+    await Promise.all(CORE.map(async u => { const r = await fetch(u, {cache: 'no-cache'}); if (!r.ok) throw new Error(u + ' ' + r.status); await c.put(u, r); }));
+    // immagini: si riusano quelle già salvate (anche da versioni precedenti), si scaricano solo le mancanti
+    const a = await caches.open(ASSETS);
+    const list = STATIC.slice();
     try {
       const d = await (await c.match('data.json')).json();
-      for (const [pn, ext] of Object.entries(d.meta.pg || {})) { try { await c.add(`pg/${pn}.${ext}`); } catch (err) {} }
+      for (const [pn, ext] of Object.entries(d.meta.pg || {})) list.push(`pg/${pn}.${ext}`);
     } catch (err) {}
-    // pagine dell'Accordo Stato-Regioni 2025
-    for (let p = 1; p <= 136; p++) { try { await c.add(`asr/${p}.png`); } catch (err) {} }
+    for (let p = 1; p <= 136; p++) list.push(`asr/${p}.png`);
+    await pool(list, 8, async u => {
+      if (await a.match(u)) return;
+      const old = await caches.match(u, {ignoreSearch: true});
+      if (old) { await a.put(u, old); return; }
+      const r = await fetch(u); if (r.ok) await a.put(u, r);
+    });
   })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSION) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== VERSION && k !== ASSETS) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -30,12 +46,12 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   e.respondWith((async () => {
-    const c = await caches.open(VERSION);
-    const hit = await c.match(req, {ignoreSearch: true}) || (req.mode === 'navigate' ? await c.match('index.html') : null);
+    const c = await caches.open(VERSION), a = await caches.open(ASSETS);
+    const hit = await c.match(req, {ignoreSearch: true}) || await a.match(req, {ignoreSearch: true}) || (req.mode === 'navigate' ? await c.match('index.html') : null);
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res.ok) c.put(req, res.clone());
+      if (res.ok) (/\/(pg|asr|img|icons)\//.test(url.pathname) ? a : c).put(req, res.clone());
       return res;
     } catch (err) {
       return new Response('Offline', {status: 503});
