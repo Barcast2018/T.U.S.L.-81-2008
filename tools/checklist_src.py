@@ -262,13 +262,137 @@ mod('m-chim', 'Agenti chimici ed esplosioni', [
     ], opz=True),
 ])
 
+
+# ===================== AUTORIPARAZIONE E CARROZZERIA =====================
+mod('a-off', 'Officina e carrozzeria', [
+    sub('ao-ponti', 'Ponti sollevatori e sollevatori', [
+        ('ao-ponte-man', "Ponti sollevatori installati e usati secondo le istruzioni e oggetto di idonea manutenzione", ['71:c4-a']),
+        ('ao-ponte-contr', "Ponti sollevatori: controlli iniziali e periodici da persona competente", ['71:c8']),
+    ], opz=True, d=True),
+    sub('ao-fosse', 'Fosse di ispezione', [
+        ('ao-fossa', "Fosse provviste di solide coperture o di parapetti quando non utilizzate (All. IV, punto 1.5.14.1)", ['64:c1-a'], 'IV/p1.5.14.1', 'IV:1.5'),
+    ], opz=True),
+    sub('ao-gas', 'Gas di scarico dei veicoli', [
+        ('ao-scarico', "Captazione dei gas di scarico alla fonte (aspirazione localizzata) e ventilazione", ['225:c1-b']),
+    ], opz=True, d=True),
+    sub('ao-vern', 'Verniciatura e preparazione', [
+        ('ao-vern-val', "Rischio chimico di vernici, solventi e catalizzatori valutato", ['223:c1']),
+        ('ao-vern-cab', "Cabina e zona di preparazione con aspirazione efficace; DPI delle vie respiratorie", ['225:c1']),
+        ('ao-vern-atex', "Rischio da atmosfere esplosive nella cabina e nel deposito vernici valutato", ['290:c1']),
+    ], opz=True),
+    sub('ao-gomme', 'Gommista', [
+        ('ao-smont', "Smontagomme ed equilibratrici installate e usate secondo le istruzioni (protezioni, gabbia di gonfiaggio)", ['71:c4-a']),
+    ], opz=True),
+])
+
+# ===================== AGRICOLTURA E FORESTALE =====================
+mod('g-macc', 'Trattori e macchine agricole', [
+    sub('gm-tratt', 'Trattori', [
+        ('gm-tr-inc', "Trattori condotti solo da lavoratori incaricati, formati e abilitati", ['71:c7']),
+        ('gm-tr-rops', "Trattori anteriori alle direttive: protezione contro il ribaltamento e cinture (All. V, parte II, punto 2.4)", ['70:c2'], 'V/pII-2.4', 'V:2'),
+        ('gm-tr-man', "Trattori e macchine usati secondo le istruzioni e oggetto di idonea manutenzione", ['71:c4-a']),
+    ], opz=True, d=True),
+    sub('gm-pdf', 'Presa di forza e albero cardanico', [
+        ('gm-cardano', "Albero cardanico e presa di forza protetti (cuffie integre, catenelle di ritegno)", ['71:c4-a']),
+    ], opz=True, d=True),
+    sub('gm-oper', 'Macchine operatrici (raccoglitrici, trince, rotoimballatrici…)', [
+        ('gm-op-ce', "Macchine conformi alle direttive di prodotto (marcatura CE)", ['70:c1']),
+        ('gm-op-v', "Macchine anteriori alle direttive: protezioni degli organi in movimento (All. V)", ['70:c2'], 'V'),
+    ], opz=True),
+])
+mod('g-amb', 'Ambienti e rischi agricoli', [
+    sub('ga-silos', 'Silos, vasche, serbatoi e vasche liquami', [
+        ('ga-vasche', "Vasche, serbatoi e silos con aperture protette e accessi sicuri (All. IV, punto 3)", ['64:c1-a'], 'IV/p3', 'IV:3'),
+        ('ga-confin', "Nessun accesso in silos, pozzi, vasche o fosse con possibili gas senza le cautele dell'art. 66", ['66:c1']),
+    ], opz=True),
+    sub('ga-stalle', 'Stalle e concimaie', [
+        ('ga-stalle-ok', "Stalle e concimaie conformi (All. IV, punto 6.5)", ['64:c1-a'], 'IV/p6.5', 'IV:6.5'),
+    ], opz=True),
+    sub('ga-fito', 'Prodotti fitosanitari', [
+        ('ga-fito-val', "Rischio chimico dei fitosanitari valutato", ['223:c1']),
+        ('ga-fito-mis', "Misure di protezione (deposito chiuso, DPI, tempi di rientro)", ['225:c1']),
+        ('ga-fito-san', "Sorveglianza sanitaria dei lavoratori esposti", ['229:c1']),
+    ], opz=True, d=True),
+    sub('ga-bio', 'Agenti biologici (allevamento)', [
+        ('ga-bio-val', "Rischio biologico valutato", ['271:c1']),
+        ('ga-bio-mis', "Misure tecniche, organizzative e igieniche per evitare l'esposizione", ['272:c1']),
+    ], opz=True),
+    sub('ga-bosco', 'Lavori forestali e motoseghe', [
+        ('ga-moto-inc', "Motoseghe usate da lavoratori incaricati e formati", ['71:c7']),
+        ('ga-moto-dpi', "DPI specifici forniti (antitaglio, casco con visiera, otoprotettori)", ['18:c1-d']),
+    ], opz=True),
+    sub('ga-serv', 'Abitazioni, dormitori e servizi aziendali', [
+        ('ga-dorm', "Abitazioni e dormitori, anche temporanei, conformi (All. IV, punti 6.1 e 6.2)", ['64:c1-a'], 'IV/p6.1', 'IV:6.1'),
+        ('ga-acqua', "Acqua potabile e latrine (All. IV, punti 6.3 e 6.4)", ['64:c1-a'], 'IV/p6.3', 'IV:6.3'),
+    ], opz=True),
+])
+
+# ===================== PUBBLICI ESERCIZI E COMMERCIO =====================
+mod('p-loc', 'Locali e cucina', [
+    sub('pl-sotto', 'Locali sotterranei o semisotterranei', [
+        ('pl-interr', "Locali sotterranei o semisotterranei usati solo nei casi ammessi (art. 65)", ['65:c1']),
+    ], opz=True),
+    sub('pl-cucina', 'Cucina e laboratorio', [
+        ('pl-attr', "Attrezzature (affettatrici, impastatrici, tritacarne, forni) conformi e con protezioni efficienti", ['70:c1']),
+        ('pl-attr-man', "Attrezzature usate secondo le istruzioni e oggetto di idonea manutenzione", ['71:c4-a']),
+        ('pl-pav', "Pavimenti non sdrucciolevoli e privi di ingombri (All. IV, punto 1.3)", ['64:c1-a'], 'IV/p1.3', 'IV:1.3'),
+        ('pl-clima', "Aerazione e temperatura (cappe, celle frigorifere) (All. IV, punto 1.9)", ['64:c1-a'], 'IV/p1.9', 'IV:1.9'),
+    ], opz=True, d=True),
+    sub('pl-chim', 'Detergenti e prodotti chimici', [
+        ('pl-chim-val', "Rischio chimico dei detergenti e sanificanti valutato", ['223:c1']),
+    ], opz=True),
+])
+mod('p-erg', 'Organizzazione e posti di lavoro', [
+    sub('pe-mmc', 'Movimentazione manuale (scarico merci, magazzino)', [
+        ('pe-mmcar', "Mezzi o misure organizzative per evitare o ridurre la MMC", ['168:c1', '168:c2']),
+    ], opz=True, d=True),
+    sub('pe-vdt', 'Casse e videoterminali', [
+        ('pe-vdt-val', "Posti di lavoro al videoterminale analizzati e misure adottate", ['174:c2']),
+        ('pe-vdt-san', "Sorveglianza sanitaria dei videoterminalisti", ['176:c1']),
+    ], opz=True),
+    sub('pe-rum', 'Musica e intrattenimento', [
+        ('pe-rum-val', "Esposizione al rumore valutata (art. 190; linee guida art. 198)", ['190:c1']),
+    ], opz=True),
+    sub('pe-stress', 'Stress lavoro-correlato e lavoro solitario/notturno', [
+        ('pe-stress-val', "DVR comprensivo dello stress lavoro-correlato e dei rischi del lavoro solitario o notturno", ['17:c1-a']),
+    ], opz=True),
+])
+
+# ===================== LOGISTICA E MAGAZZINI =====================
+mod('l-mag', 'Magazzino e movimentazione', [
+    sub('lm-carr', 'Carrelli elevatori e transpallet', [
+        ('lm-carr-inc', "Carrelli usati solo da lavoratori incaricati, formati e abilitati", ['71:c7']),
+        ('lm-carr-man', "Carrelli usati secondo le istruzioni e oggetto di idonea manutenzione", ['71:c4-a']),
+        ('lm-carr-v', "Carrelli anteriori alle direttive: protezione del conducente (All. V, parte II, punto 2.5)", ['70:c2'], 'V/pII-2.5', 'V:2'),
+        ('lm-tele', "Carrelli semoventi a braccio telescopico: verifiche periodiche (All. VII)", ['71:c11'], 'VII'),
+    ], opz=True, d=True),
+    sub('lm-scaff', 'Scaffalature', [
+        ('lm-scaffal', "Scaffalature installate e usate secondo le istruzioni (portate esposte, ancoraggi) e controllate", ['71:c4-a']),
+    ], opz=True, d=True),
+    sub('lm-viab', 'Viabilità interna, banchine e baie di carico', [
+        ('lm-vie', "Vie di circolazione separate per pedoni e mezzi, segnalate (All. IV, punto 1.4)", ['64:c1-a'], 'IV/p1.4', 'IV:1.4'),
+        ('lm-banch', "Banchine e rampe di carico adeguate e protette contro le cadute (All. IV, punti 1.3.11–1.3.13)", ['64:c1-a'], 'IV/p1.3.13', 'IV:1.3'),
+        ('lm-segn', "Segnaletica di sicurezza dove i rischi non sono altrimenti evitabili", ['163:c1']),
+    ], opz=True, d=True),
+    sub('lm-mmc', 'Movimentazione manuale dei carichi', [
+        ('lm-mmcar', "Mezzi o misure organizzative per evitare o ridurre la MMC", ['168:c1', '168:c2']),
+    ], opz=True, d=True),
+])
+mod('l-app', 'Appalti e cooperative', [
+    sub('la-app', 'Lavori affidati in appalto (cooperative, facchinaggio, pulizie)', [
+        ('la-itp', "Idoneità tecnico-professionale delle imprese appaltatrici verificata", ['26:c1-a']),
+        ('la-duvri', "Cooperazione e coordinamento; DUVRI elaborato dal committente", ['26:c3']),
+        ('la-tess', "Tessera di riconoscimento del personale in appalto", ['26:c8', '20:c3']),
+    ], opz=True, d=True),
+])
+
 SETTORI = [
     {'id': 'edil', 't': 'Edilizia e cantieri', 'd': 'Cantieri edili e stradali, impiantisti in cantiere', 'm': ['c-doc', 'c-area', 'c-quota', 'c-scavi', 'attr', 'c-dem', 'c-aut']},
     {'id': 'mecc', 't': 'Metalmeccanico e manifatturiero', 'd': 'Officine, carpenteria, lavorazione legno e plastica, produzione', 'm': ['gen', 'luoghi', 'attr', 'm-macc', 'm-soll', 'm-fis', 'm-chim']},
-    {'id': 'auto', 't': 'Autoriparazione e carrozzeria', 'd': 'Meccanici, carrozzerie, gommisti, elettrauto', 'm': []},
-    {'id': 'agri', 't': 'Agricoltura e forestale', 'd': 'Aziende agricole, allevamenti, lavori boschivi', 'm': []},
-    {'id': 'pubb', 't': 'Pubblici esercizi e commercio', 'd': 'Bar, ristoranti, negozi, supermercati', 'm': []},
-    {'id': 'logi', 't': 'Logistica e magazzini', 'd': 'Carrelli elevatori, scaffalature, carico e scarico', 'm': []},
+    {'id': 'auto', 't': 'Autoriparazione e carrozzeria', 'd': 'Meccanici, carrozzerie, gommisti, elettrauto', 'm': ['gen', 'luoghi', 'attr', 'a-off', 'm-soll', 'm-fis']},
+    {'id': 'agri', 't': 'Agricoltura e forestale', 'd': 'Aziende agricole, allevamenti, lavori boschivi', 'm': ['gen', 'attr', 'g-macc', 'g-amb', 'm-fis']},
+    {'id': 'pubb', 't': 'Pubblici esercizi e commercio', 'd': 'Bar, ristoranti, negozi, supermercati', 'm': ['gen', 'luoghi', 'attr', 'p-loc', 'p-erg']},
+    {'id': 'logi', 't': 'Logistica e magazzini', 'd': 'Carrelli elevatori, scaffalature, carico e scarico', 'm': ['gen', 'luoghi', 'attr', 'l-mag', 'l-app']},
 ]
 
 # controllo: id unici tra tutti i moduli usati da ciascun settore

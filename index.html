@@ -238,6 +238,16 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:60;background:#222;color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:10px;font-size:.9rem}
 #undo.on{display:flex}
 #undo button{margin-left:auto;background:none;border:0;color:#7cc4ff;font-weight:700;font-size:.95rem}
+.citr{padding:9px 14px;border-top:1px solid var(--line)}
+.citr>a{text-decoration:none;color:var(--tx)}
+.cit .ckrefs{margin:6px 0 0}
+.tag.dtI{background:#3d5a99}.tag.dtC{background:#2e7d5b}.tag.dtL{background:#7a5c2e}
+.res .tag{color:#fff;font-size:.68rem;padding:1px 6px;border-radius:5px;font-weight:700}
+.txt.doc p{margin:0 0 10px}
+.ckshare{display:flex;gap:8px;margin:0 14px 12px}
+.ckshare .btn{flex:1;padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:.88rem;font-weight:600}
+.ckshare .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ckshare .btn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -254,7 +264,7 @@ label.fl{display:block;font-size:.8rem;color:var(--tx2);margin:10px 0 4px}
 <div id="toast"></div>
 <script>
 'use strict';
-const APPV = '1.6.1';
+const APPV = '1.7.0';
 let D = null;
 const ART = {}, ALL = {}, ORDER = [], AORDER = [];
 const SANZ = [];          // all sanction entries
@@ -625,6 +635,8 @@ function route() {
       case 'ateco': return vAteco(v, q);
       case 'check': return vCheck(v, p, q);
       case 'impresa': return vImpresa(v);
+      case 'doc': return vDoc(v, p[1]);
+      case 'docs': return vDocs(v, q);
       case 'sanzioni': case 'calc': location.replace('#/'); return;   // sezioni rimosse
     }
   } catch (e) { console.error(e); v.innerHTML = '<div class="empty">Errore di visualizzazione: ' + esc(e.message) + '</div>'; return; }
@@ -650,6 +662,125 @@ const SYN = {
   'vdt': ['videoterminali', 'videoterminale'], 'rumore': ['rumore'], 'vibrazioni': ['vibrazioni'],
   'patente a crediti': ['patente', 'crediti'], 'tesserino': ['tessera di riconoscimento'], 'badge': ['tessera di riconoscimento'],
   'luoghi confinati': ['ambienti confinati', 'sospetti di inquinamento', 'spazi confinati'],
+  // termini pratici (aggiunti v1.7): ogni sinonimo compare nel testo del decreto
+  'cartellino': ['tessera di riconoscimento'],
+  'sottoponte': ['sottoponte', 'sottoponti'],
+  'parasassi': ['parasassi', 'mantovana', 'impalcato di sicurezza'],
+  'mantovana': ['mantovana', 'parasassi', 'impalcato di sicurezza'],
+  'armatura': ['armature', 'armatura', 'puntellature'],
+  'armature': ['armature', 'puntellature'],
+  'puntelli': ['puntellature', 'puntellamento', 'armature'],
+  'trincea': ['trincee', 'scavi'],
+  'sbancamento': ['sbancamento', 'splateamento'],
+  'splateamento': ['splateamento', 'sbancamento'],
+  'cavalletti': ['ponti su cavalletti'],
+  'scala a pioli': ['scale a pioli', 'scale portatili'],
+  'scale portatili': ['scale portatili', 'scale a pioli', 'scale a mano'],
+  'fermapiede': ['fermapiede'],
+  'cestello': ['piattaforme di lavoro', 'ponti sviluppabili'],
+  'cesta': ['piattaforme di lavoro', 'ponti sviluppabili'],
+  'autogru': ['gru', 'apparecchi di sollevamento'],
+  'carroponte': ['gru', 'apparecchi di sollevamento'],
+  'escavatore': ['escavatore', 'mezzi meccanici'],
+  'betoniera': ['betoniere', 'impastatrici'],
+  'flex': ['mole abrasive'],
+  'smerigliatrice': ['mole abrasive'],
+  'mola': ['mole abrasive', 'mole'],
+  'quadro elettrico': ['impianti elettrici'],
+  'messa a terra': ['messa a terra', 'impianti elettrici'],
+  'terra': ['messa a terra', 'impianti di terra', 'terra'],
+  'scariche atmosferiche': ['scariche atmosferiche', 'fulmini'],
+  'fulmini': ['fulmini', 'scariche atmosferiche'],
+  'casco': ['casco', 'protezione del capo', 'copricapo'],
+  'elmetto': ['casco', 'protezione del capo'],
+  'scarpe antinfortunistiche': ['calzature'],
+  'scarpe': ['calzature'],
+  'cuffie': ['otoprotettori', 'udito'],
+  'tappi': ['otoprotettori', 'udito'],
+  'mascherina': ['vie respiratorie', 'respiratori', 'maschere'],
+  'maschera': ['vie respiratorie', 'maschere', 'respiratori'],
+  'cassetta pronto soccorso': ['primo soccorso', 'pronto soccorso'],
+  'cassetta': ['primo soccorso'],
+  'pronto soccorso': ['primo soccorso', 'pronto soccorso'],
+  'primo soccorso': ['primo soccorso', 'pronto soccorso'],
+  'antincendio': ['prevenzione incendi', 'lotta antincendio', 'antincendio', 'incendi'],
+  'evacuazione': ['evacuazione', 'emergenza'],
+  'uscita di emergenza': ['uscite di emergenza', 'vie di emergenza', 'uscita di emergenza'],
+  'uscite di emergenza': ['uscite di emergenza', 'vie di emergenza'],
+  'idoneita': ['giudizio di idoneita', 'idoneita alla mansione', 'idoneita'],
+  'visita medica': ['sorveglianza sanitaria', 'visita medica', 'visite mediche'],
+  'visite mediche': ['sorveglianza sanitaria', 'visite mediche', 'visita medica'],
+  'preposto': ['preposto', 'preposti'],
+  'subappalto': ['subappalto', 'appalto'],
+  'autonomo': ['lavoratori autonomi', 'lavoratore autonomo'],
+  'autonomi': ['lavoratori autonomi', 'lavoratore autonomo'],
+  'spogliatoio': ['spogliatoi', 'spogliatoio'],
+  'bagni': ['gabinetti', 'servizi igienico'],
+  'bagno': ['gabinetti', 'servizi igienico'],
+  'wc': ['gabinetti', 'servizi igienico'],
+  'mensa': ['refettorio', 'refezione'],
+  'baracca': ['monoblocchi', 'servizi igienico'],
+  'baraccamenti': ['monoblocchi'],
+  'recinzione': ['recinzione', 'recinzioni'],
+  'viabilita': ['viabilita'],
+  'macerie': ['macerie', 'detriti'],
+  'demolizione': ['demolizione', 'demolizioni'],
+  'saldatura': ['saldatura', 'saldatrici'],
+  'sega circolare': ['seghe circolari'],
+  'pressa': ['presse', 'pressa'],
+  'tornio': ['torni'],
+  'trattore': ['trattori', 'macchine agricole'],
+  'cardano': ['trasmissione'],
+  'motosega': ['motoseghe', 'lavori forestali'],
+  'stress': ['stress lavoro-correlato', 'stress'],
+  'alcol': ['bevande alcoliche', 'alcoliche', 'alcol'],
+  'droghe': ['stupefacenti', 'psicotrope'],
+  'caldo': ['microclima', 'temperatura'],
+  'atex': ['atmosfere esplosive'],
+  'eternit': ['amianto'],
+  'cancerogeni': ['cancerogeni', 'mutageni'],
+  'mmc': ['movimentazione manuale dei carichi'],
+  'carichi': ['carichi', 'movimentazione manuale'],
+  'biologico': ['agenti biologici'],
+  'cem': ['campi elettromagnetici'],
+  'roa': ['radiazioni ottiche'],
+  'segnaletica': ['segnaletica', 'cartelli'],
+  'dl': ['datore di lavoro'],
+  'marcatura ce': ['marcatura ce', 'direttive comunitarie di prodotto'],
+  'libretto': ['libretto', 'autorizzazione ministeriale'],
+  'verifiche periodiche': ['verifiche periodiche', 'allegato vii'],
+  'abilitazione': ['abilitazione'],
+  'patentino': ['abilitazione'],
+  'durc': ['documento unico di regolarita contributiva', 'regolarita contributiva', 'durc'],
+  'committente': ['committente', 'responsabile dei lavori'],
+  'rl': ['responsabile dei lavori'],
+  'itp': ['idoneita tecnico-professionale', 'idoneita tecnico professionale'],
+  'lavori elettrici': ['lavori sotto tensione', 'parti attive'],
+  'linee elettriche': ['linee elettriche', 'parti attive'],
+  'lucernario': ['lucernari'],
+  'tetto': ['coperture', 'tetti', 'lucernari'],
+  'copertura': ['coperture', 'copertura'],
+  'botola': ['aperture nei solai', 'aperture'],
+  'vano scala': ['vano-scala'],
+  'reti': ['reti di sicurezza', 'reti'],
+  'anticaduta': ['anticaduta', 'arresto caduta', 'cadute dall\'alto'],
+  'caduta': ['cadute', 'caduta'],
+  'gas': ['gas', 'vapori'],
+  'pozzo': ['pozzi'],
+  'fogna': ['fogne'],
+  'cunicolo': ['cunicoli'],
+  'lavoratrici madri': ['allattamento'],
+  'minori': ['minori', 'giovani'],
+  'notturno': ['notturno'],
+  'registro infortuni': ['infortuni'],
+  'infortunio': ['infortuni', 'infortunio'],
+  'denuncia infortunio': ['infortuni', 'comunicazione'],
+  'rspp esterno': ['persone o servizi esterni'],
+  'riunione periodica': ['riunione periodica'],
+  'modello organizzativo': ['modelli di organizzazione', 'modello di organizzazione'],
+  'mog': ['modelli di organizzazione', 'modello di organizzazione'],
+  'appalto': ['appalto', 'appalti', 'contratti d\'appalto'],
+  'interferenze': ['interferenze'],
 };
 function vHome(v, q) {
   setTab('home'); setHead('Testo Unico Sulla Sicurezza Sul Lavoro', 'D.Lgs. 81/2008 · ed. ottobre 2026');
@@ -727,17 +858,18 @@ function searchHTML(q) {
   for (const t of qn.split(/\s+/).filter(t => t.length > 1 || /\d/.test(t))) groups.push([t, ...(SYN[t] || []).map(norm)]);
   if (!groups.length) return html;
   const all = groups.flat();
-  const res = {T: [], P: [], S: [], X: []};
+  const res = {T: [], P: [], S: [], X: [], D: []};
   for (const d of DOCS) {
     if (groups.every(g => g.some(a => d.t.includes(a)))) res[d.k].push(d);
   }
   const href = d => (d.u.kind === 'a' ? '#/art/' + d.u.n : '#/all/' + d.u.n) + (d.id ? '/' + d.id : '');
   const lab = d => (d.u.kind === 'a' ? 'Art. ' + d.u.n : 'All. ' + d.u.n) + (d.id && d.id[0] !== 'e' ? ', ' + idLabel(d.id) : '');
-  const tot = res.T.length + res.P.length + res.S.length + res.X.length;
+  const tot = res.T.length + res.P.length + res.S.length + res.X.length + res.D.length;
   if (!tot) return html + '<div class="empty">Nessun risultato. Prova con un sinonimo o con meno parole.</div>';
   if (res.T.length) html += `<h2 class="sec">Titoli (${res.T.length})</h2><div class="list">${res.T.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.S.length) html += `<h2 class="sec">Sanzioni (${res.S.length})</h2><div class="list">${res.S.slice(0, 25).map(d => `<a class="res" href="#/art/${d.u.n}/${d.id}"><div class="r1"><span class="tag ${d.e.kind}">${d.e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> ${esc(d.e.ref || 'Art. ' + d.u.n)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   if (res.P.length) html += `<h2 class="sec">Nel testo (${res.P.length})</h2><div class="list">${res.P.slice(0, 120).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)} <span class="small">· ${esc(d.u.t.slice(0, 50))}</span></div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}${res.P.length > 120 ? '<div class="row small">Mostrati i primi 120: affina la ricerca.</div>' : ''}</div>`;
+  if (res.D.length) html += `<h2 class="sec">Interpelli e circolari (${res.D.length})</h2><div class="list">${res.D.slice(0, 30).map(d => docRow(d.d)).join('')}</div>`;
   if (res.X.length) html += `<h2 class="sec">Interpelli, circolari e decreti citati (${res.X.length})</h2><div class="list">${res.X.slice(0, 30).map(d => `<a class="res" href="${href(d)}"><div class="r1">${lab(d)}</div><div class="r2">${snippet(d.raw, all)}</div></a>`).join('')}</div>`;
   return html;
 }
@@ -826,9 +958,10 @@ function vArt(v, n, id) {
   const prev = ORDER[i - 1], next = ORDER[i + 1];
   v.innerHTML = `<div class="uhead"><div class="path">${esc((u.path || []).join(' › '))}</div><h1>Art. ${esc(u.n)} – ${esc(u.t)}</h1>
     ${all.length ? `<div class="sbs">${all.map(e => `<a class="sb ${e.kind}" href="#" data-goe="${e.u.n}|${e.bi}|${e.ei}">⚖ <b>${e.kind === 'P' ? 'Penale' : 'Amm.va'}</b> · ${badgeSummary(e)}</a>`).join('')}</div>` : ''}
-    </div>${renderBlocks(u)}
+    </div>${renderBlocks(u)}${citedHTML(u)}<div id="appx"></div>
     <div class="navpn">${prev ? `<a href="#/art/${prev}"><small>‹ Precedente</small>Art. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/art/${next}" style="text-align:right"><small>Successivo ›</small>Art. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
   wireUnit(v, u);
+  fillAppx(u);
   if (id) jump(id);
 }
 function vAll(v, n, id) {
@@ -840,9 +973,10 @@ function vAll(v, n, id) {
   addRecent({h, l: 'Allegato ' + u.n, s: u.t});
   const i = AORDER.indexOf(u.n);
   const prev = AORDER[i - 1], next = AORDER[i + 1];
-  v.innerHTML = `<div class="uhead"><div class="path">Allegati al D.Lgs. 81/2008</div><h1>Allegato ${esc(u.n)} – ${esc(u.t)}</h1></div>${annexSanzCard(u)}${renderBlocks(u)}
+  v.innerHTML = `<div class="uhead"><div class="path">Allegati al D.Lgs. 81/2008</div><h1>Allegato ${esc(u.n)} – ${esc(u.t)}</h1></div>${annexSanzCard(u)}${renderBlocks(u)}${citedHTML(u)}<div id="appx"></div>
     <div class="navpn">${prev ? `<a href="#/all/${prev}"><small>‹ Precedente</small>All. ${prev}</a>` : '<span style="flex:1"></span>'}${next ? `<a href="#/all/${next}" style="text-align:right"><small>Successivo ›</small>All. ${next}</a>` : '<span style="flex:1"></span>'}</div>`;
   wireUnit(v, u);
+  fillAppx(u);
   if (id) jump(id);
 }
 function jump(id) {
@@ -906,6 +1040,7 @@ function vTools(v) {
     <a class="wi" href="#/check"><img class="lic" src="img/sopralluogo.png" alt=""><span><b>Sopralluoghi</b><small>Archivio, checklist per settore e lavorazioni, riepilogo da copiare</small></span></a>
     <a class="wi" href="#/sosp"><img class="lic" src="img/sospensione.png" alt=""><span><b>Sospensione dell'attività</b><small>Art. 14 e Allegato I: soglia lavoro irregolare, somme aggiuntive, revoca</small></span></a>
     <a class="wi" href="#/impresa"><img class="lic" src="img/impresa.png" alt=""><span><b>Cerca impresa</b><small>Ufficio Camerale e Registro Imprese: copia il nome e apre la ricerca</small></span></a>
+    <a class="wi" href="#/docs"><img class="lic" src="img/interpelli.png" alt=""><span><b>Interpelli e circolari</b><small>Interpelli, circolari, lettere e note dell’appendice, collegati agli articoli</small></span></a>
     <a class="wi" href="#/formazione"><img class="lic" src="img/formazione.png" alt=""><span><b>Formazione (Accordo 2025)</b><small>Durate, aggiornamenti, modalità, crediti, scadenze, testo dell’Accordo</small></span></a>
     <a class="wi" href="#/ateco"><img class="lic" src="img/ateco.png" alt=""><span><b>Codici ATECO</b><small>ATECO 2025 e 2007, note ISTAT, classe di rischio e ore di formazione</small></span></a>
     <a class="wi" href="#/pref"><img class="lic" src="img/preferiti.png" alt=""><span><b>Preferiti e recenti</b><small>Articoli, allegati e commi salvati</small></span></a>
@@ -994,7 +1129,7 @@ function vInfo(v) {
   <div class="card"><b>Uso offline</b><div id="off" class="small" style="margin-top:6px">Verifica in corso…</div><div class="btns"><button class="btn sec" id="upc">Cerca aggiornamenti</button></div></div>
   <div class="card"><b>Fonte</b><div class="small" style="margin-top:6px">
     Testo: <b>${esc(D.meta.src)}</b>, a cura di ${esc(D.meta.auth)} (<a href="${esc(D.meta.url)}" target="_blank" rel="noopener">8108amatodifiore.it</a>), licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Il testo non riveste carattere di ufficialità: fanno fede la Gazzetta Ufficiale e <a href="https://www.normattiva.it" target="_blank" rel="noopener">Normattiva</a>.<br><br>
-    App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Dati ATECO: ISTAT (CC BY 4.0). Accordo Stato-Regioni 17/04/2025: testo pubblicato in G.U. n. 119 del 24/05/2025.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione).</div></div>`;
+    App: strumento personale di consultazione, non ufficiale e non riconducibile all'INL. Contenuto estratto automaticamente dal PDF dell'edizione: in caso di dubbio sulla resa di tabelle, figure o note consultare la pagina originale o il PDF. I calcoli delle somme sono di ausilio e vanno verificati. Distribuito con la stessa licenza CC BY-SA 4.0.<br><br>Dati ATECO: ISTAT (CC BY 4.0). Accordo Stato-Regioni 17/04/2025: testo pubblicato in G.U. n. 119 del 24/05/2025.<br><br>Icone: <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a> (licenza gratuita con attribuzione). PDF dei sopralluoghi: libreria jsPDF (licenza MIT). Interpelli, circolari, lettere circolari e note: dall’appendice del testo coordinato (stessa licenza CC BY-SA 4.0), estratti automaticamente.</div></div>`;
   v.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { s.fs = +b.dataset.fs; LS.set('set', s); applySettings(); vInfo(v); });
   v.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { s.th = b.dataset.th; LS.set('set', s); applySettings(); vInfo(v); });
   offlineStatus();
@@ -1012,7 +1147,7 @@ async function offlineStatus() {
     if (!('caches' in window)) { el.textContent = 'Cache non disponibile in questo browser.'; return; }
     const keys = await caches.keys(); let n = 0;
     for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
-    const need = 7 + 16 + 136 + Object.keys(D.meta.pg).length;
+    const need = 9 + 18 + 136 + Object.keys(D.meta.pg).length;
     el.innerHTML = n >= need ? `✅ Tutto salvato sul dispositivo (${n} file): l'app funziona senza rete.` : `⏳ Salvati ${n} di ${need} file. Mantieni la connessione qualche istante e riapri questa pagina.`;
   } catch (e) { el.textContent = 'Stato non disponibile.'; }
 }
@@ -1048,9 +1183,9 @@ function ckEntriesFor(it, p) {
   const res = es.filter(e => {
     const L = inList(e);
     if (!L) return true;                                         // riquadro residuale ("diversi da quelli…")
-    return pt && pt.split('.').length > 2 ? L.includes(pt) : L.some(x => x === grp || x.startsWith(grp + '.'));
+    return pt && pt !== grp ? (L.includes(pt) || L.some(x => x.startsWith(pt + '.'))) : L.some(x => x === grp || x.startsWith(grp + '.'));
   });
-  if (pt && pt.split('.').length > 2) {                          // punto preciso: penale se elencato, altrimenti residuale
+  if (pt && pt !== grp) {                                        // punto preciso: penale se elencato, altrimenti residuale
     const pen = res.filter(e => inList(e));
     return pen.length ? pen : res.filter(e => !inList(e));
   }
@@ -1114,7 +1249,26 @@ function vSpList(v, C) {
   };
   v.innerHTML = `<div class="ckbar"><div><b>${a.length}</b> sopralluog${a.length === 1 ? 'o' : 'hi'}</div><div class="ckacts"><a class="btn pri" href="#/check/nuovo">+ Nuovo sopralluogo</a></div></div>
     ${a.length ? `<div class="list swl">${a.map(row).join('')}</div><div class="hint">Scorri un sopralluogo verso sinistra per eliminarlo.</div>` : '<div class="empty">Nessun sopralluogo salvato.<br>Tocca “Nuovo sopralluogo” per iniziare.</div>'}
-    <div class="hint">Titolo, data, indirizzo, esiti e osservazioni restano sul telefono e non vengono inviati. Disinstallando l’app o cancellando i dati del sito l’archivio si perde.</div>`;
+    <div class="hint">Titolo, data, indirizzo, esiti e osservazioni restano sul telefono e non vengono inviati. Disinstallando l’app o cancellando i dati del sito l’archivio si perde: esporta ogni tanto una copia.</div>
+    <h2 class="sec">Backup</h2><div class="ckshare"><button class="btn" id="bkexp" ${a.length ? '' : 'disabled'}>Esporta archivio</button><button class="btn" id="bkimp">Importa da file</button></div>
+    <input type="file" id="bkfile" accept="application/json,.json" style="display:none">`;
+  $('#bkexp') && ($('#bkexp').onclick = () => {
+    const data = {app: 'tu81-sopralluoghi', v: 1, esportato: new Date().toISOString(), sopralluoghi: spAll()};
+    shareOrDownload(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}), 'Sopralluoghi backup ' + todayISO() + '.json', 'Backup sopralluoghi');
+  });
+  $('#bkimp').onclick = () => $('#bkfile').click();
+  $('#bkfile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const arr = Array.isArray(j) ? j : j.sopralluoghi;
+      if (!Array.isArray(arr) || !arr.every(x => x && x.id && x.set && typeof x.s === 'object')) throw new Error('file non valido');
+      const cur = spAll(), byId = new Map(cur.map(x => [x.id, x])); let add = 0, upd = 0;
+      for (const x of arr) { const o = byId.get(x.id); if (!o) { byId.set(x.id, x); add++; } else if ((x.up || 0) > (o.up || 0)) { byId.set(x.id, x); upd++; } }
+      spSaveAll([...byId.values()]); vSpList(v, C);
+      toast(`Importati ${add} nuovi, ${upd} aggiornati`);
+    } catch (err) { toast('Importazione non riuscita: ' + err.message); }
+  };
   const del = id => {
     const all = spAll(), k = all.findIndex(x => x.id === id); if (k < 0) return;
     const [gone] = all.splice(k, 1); spSaveAll(all); vSpList(v, C);
@@ -1270,9 +1424,23 @@ function vSpSum(v, C, sp) {
       ${es.length ? es.map(e => `<div class="ent"><div class="ln"><span class="tag ${e.kind}">${e.kind === 'P' ? 'Penale' : 'Amm.va'}</span> <small>${esc(e.dest.replace(/^Sanzioni\s*/i, ''))}</small></div><div class="ln">${esc(eplain(e))}</div>${calcLines(e)}<a class="small" href="#/art/${e.u.n}/e${e.bi}-${e.ei}">Vai al riquadro ›</a></div>`).join('') : '<div class="cknone">Nessun riquadro sanzionatorio collegato a questo precetto nel testo.</div>'}
       ${omo(x)}</section>`;
   }).join('');
-  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> violazioni · ${nP} penali · ${nA} amministrative</div><div class="ckacts"><button class="btn pri" id="ckcopy">Copia testo</button><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
+  v.innerHTML = `<div class="ckbar"><div><b>${list.length}</b> violazioni · ${nP} penali · ${nA} amministrative</div><div class="ckacts"><a class="btn" href="#/check/${sp.id}">Checklist</a></div></div>
+    <div class="ckshare"><button class="btn pri" id="ckpdf">PDF</button><button class="btn" id="ckshare">Condividi testo</button><button class="btn" id="ckcopy">Copia testo</button></div>
     <div class="hint">${esc(sp.tit || '')} · ${fmtISO(sp.data)}${sp.ind ? ' · ' + esc(sp.ind) : ''}<br>Sanzioni e importi sono ricavati dai riquadri del testo coordinato. Se un precetto ha più riquadri (destinatari diversi o punti diversi di un allegato) scegli quello pertinente. Il testo copiato è una bozza da verificare.</div>${cards}`;
-  v.onclick = ev => { if (ev.target.id === 'ckcopy') copy(ckText(list, sp)); };
+  v.onclick = async ev => {
+    const id = ev.target.id;
+    if (id === 'ckcopy') copy(ckText(list, sp));
+    if (id === 'ckshare') {
+      const text = ckText(list, sp);
+      if (navigator.share) { try { await navigator.share({title: sp.tit || 'Sopralluogo', text}); } catch (e) {} } else copy(text);
+    }
+    if (id === 'ckpdf') {
+      const b = ev.target; b.disabled = true; b.textContent = 'Creo il PDF…';
+      try { const j = await loadJsPDF(); await shareOrDownload(ckPdf(j, C, sp, list), ckFileName(sp, 'pdf'), sp.tit || 'Sopralluogo'); }
+      catch (e) { toast('PDF non disponibile: ' + e.message); }
+      b.disabled = false; b.textContent = 'PDF';
+    }
+  };
 }
 function ckText(list, sp) {
   const L = [(sp.tit || 'Sopralluogo').toUpperCase(), 'Data: ' + fmtISO(sp.data) + (sp.ind ? ' – Sede operativa: ' + sp.ind : ''), 'Non conformità rilevate (D.Lgs. 81/2008)', ''];
@@ -1310,6 +1478,182 @@ function vImpresa(v) {
     if (t && navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copiato: ' + t)).catch(() => {});
     window.open(b.dataset.go, '_blank', 'noopener');
   };
+}
+
+
+/* ---------------- citato da (rinvii inversi) ---------------- */
+let CITED = null;
+function buildCited() {
+  CITED = {};
+  const key = h => { const m = /^#\/(art|all)\/([^/]+)(?:\/(.+))?$/.exec(h || ''); return m ? {k: (m[1] === 'art' ? 'a:' : 'l:') + m[2], id: m[3] || ''} : null; };
+  for (const u of D.arts.concat(D.alls)) {
+    const ctx = {art: u.kind === 'a' ? u.n : null, all: u.kind === 'l' ? u.n : null, co: null};
+    const self = (u.kind === 'a' ? 'a:' : 'l:') + u.n;
+    for (const b of u.b) {
+      if (b.k !== 'p' && b.k !== 'h') continue;
+      if (b.id && b.id[0] === 'c') ctx.co = commaOf(b.id);
+      if (u.kind === 'l' && b.id) { const ms = b.id.match(/^p(.+-)/); ctx.sc = ms ? ms[1] : ''; }
+      ctx.last = null; let gap = '';
+      for (const [t, f] of b.r) {
+        if (f.includes('s')) continue;
+        if (!f.includes('l')) { gap += t; continue; }
+        const adjacent = gap.length < 12 && /^[\s,;]*(?:e|o|ed|od|nonché|ovvero)?[\s,]*$/i.test(gap); gap = '';
+        const k = key(resolveLink(t, ctx, adjacent)); if (!k || k.k === self) continue;
+        const m = (CITED[k.k] = CITED[k.k] || new Map());
+        if (!m.has(self)) m.set(self, {u, ids: new Set()});
+        if (b.id) m.get(self).ids.add(b.id);
+      }
+    }
+  }
+}
+function citedHTML(u) {
+  if (!CITED) buildCited();
+  const m = CITED[(u.kind === 'a' ? 'a:' : 'l:') + u.n]; if (!m || !m.size) return '';
+  const rows = [...m.values()].sort((x, y) => (x.u.kind === y.u.kind ? 0 : x.u.kind === 'a' ? -1 : 1) || (x.u.kind === 'a' ? parseInt(x.u.n) - parseInt(y.u.n) : AORDER.indexOf(x.u.n) - AORDER.indexOf(y.u.n)));
+  const base = s => (s.u.kind === 'a' ? '#/art/' : '#/all/') + s.u.n;
+  return `<details class="rel cit"><summary>Citato da (${rows.length})</summary>${rows.map(s => {
+    const ids = [...s.ids].slice(0, 12);
+    return `<div class="citr"><a href="${base(s)}"><b>${s.u.kind === 'a' ? 'Art. ' + esc(s.u.n) : 'All. ' + esc(s.u.n)}</b> <span class="small">${esc((s.u.t || '').slice(0, 60))}</span></a>${ids.length ? `<div class="ckrefs">${ids.map(id => `<a class="chip" href="${base(s)}/${id}">${esc(idLabel(id))}</a>`).join('')}${s.ids.size > 12 ? '<span class="small">…</span>' : ''}</div>` : ''}</div>`;
+  }).join('')}</details>`;
+}
+
+/* ---------------- interpelli, circolari e lettere circolari (appendice del PDF) ---------------- */
+const DOCT = {C: 'Circolare', L: 'Lettera circolare / nota', I: 'Interpello'};
+let APPX = null;   // {byArt, byAll, list}
+async function appIndex() {
+  if (APPX) return APPX;
+  const j = await lazy('appidx');
+  const byArt = {}, byAll = {}, list = j.d.map(r => ({id: r[0], s: r[1], t: r[2], o: r[3], a: r[4], l: r[5], pg: r[6]}));
+  for (const d of list) { d.a.forEach(a => (byArt[a] = byArt[a] || []).push(d)); d.l.forEach(l => (byAll[l] = byAll[l] || []).push(d)); }
+  APPX = {byArt, byAll, list, byId: Object.fromEntries(list.map(d => [d.id, d]))};
+  for (const d of list) DOCS.push({k: 'D', d, t: norm(d.t + ' ' + d.o), raw: d.o || d.t});
+  return APPX;
+}
+function docRow(d) { return `<a class="res" href="#/doc/${encodeURIComponent(d.id)}"><div class="r1"><span class="tag dt${d.s}">${d.s === 'I' ? 'Interpello' : d.s === 'C' ? 'Circolare' : 'Lettera/Nota'}</span> ${esc(d.t.replace(/^INTERPELLO\s+N\.\s*/i, 'n. ').slice(0, 90))}</div>${d.o ? `<div class="r2">${esc(d.o.slice(0, 160))}${d.o.length > 160 ? '…' : ''}</div>` : ''}</a>`; }
+async function fillAppx(u) {
+  const tk = RT;
+  let A; try { A = await appIndex(); } catch (e) { return; }
+  if (tk !== RT) return;
+  const el = $('#appx'); if (!el) return;
+  const list = (u.kind === 'a' ? A.byArt[u.n] : A.byAll[u.n.toUpperCase()]) || [];
+  if (!list.length) return;
+  const ord = {I: 0, C: 1, L: 2};
+  const s = list.slice().sort((x, y) => ord[x.s] - ord[y.s] || y.id.localeCompare(x.id));
+  el.innerHTML = `<details class="rel"><summary>Interpelli e circolari (${s.length})</summary><div class="list" style="margin:0;border:0;border-radius:0">${s.map(docRow).join('')}</div></details>`;
+}
+// collega "art. 18, comma 1" e "allegato IV" nel testo dei documenti, se si riferiscono al D.Lgs. 81/2008
+function linkDoc(text) {
+  let h = esc(text);
+  h = h.replace(/\b(art(?:t)?\.|articol[oi])\s*(\d+(?:[\s-]*(?:bis|ter|quater|quinquies|sexies))?)((?:,?\s*comm[ai]\s*\d+(?:[\s-]*(?:bis|ter))?)?)/gi, (m, w, n, c, off, all) => {
+    const tail = all.slice(off + m.length, off + m.length + 60);
+    if (/^\W{0,3}(?:del|della|dello)?\s*(?:d\.?\s*p\.?\s*r|decreto(?! legislativo 9 aprile 2008| legislativo n\.? ?81)|legge|l\.\s*\d|c\.\s*c|c\.\s*p|codice|d\.\s*m|d\.\s*lgs\.?\s*(?:n\.\s*)?(?!81)\d)/i.test(tail)) return m;
+    const a = normN(n); if (!ART[a]) return m;
+    const cm = /(\d+(?:[\s-]*(?:bis|ter))?)/.exec(c || ''); const t = cm ? target(a, normN(cm[1])) : '#/art/' + a;
+    return `<a href="${t || '#/art/' + a}">${m}</a>`;
+  });
+  h = h.replace(/\b(allegat[oi])\s+([IVXL]+)\b/g, (m, w, n) => ALL[n] ? `<a href="#/all/${n}">${m}</a>` : m);
+  return h;
+}
+async function vDoc(v, id) {
+  const tk = ++RT; setTab('strumenti'); loading(v);
+  let A, T; try { A = await appIndex(); T = await lazy('appdoc'); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Documento non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const d = A.byId[id]; if (!d) { v.innerHTML = '<div class="empty">Documento non trovato.</div>'; return; }
+  setHead(DOCT[d.s], d.t, {back: true, fav: {h: '#/doc/' + id, l: d.t.slice(0, 60), s: d.o.slice(0, 90)}});
+  addRecent({h: '#/doc/' + id, l: d.t.slice(0, 60), s: d.o.slice(0, 90)});
+  const refs = d.a.map(a => ART[a] ? `<a class="chip" href="#/art/${a}">Art. ${esc(a)}</a>` : '').join('') + d.l.map(l => ALL[l] ? `<a class="chip" href="#/all/${l}">All. ${esc(l)}</a>` : '').join('');
+  v.innerHTML = `<div class="uhead"><div class="path">${esc(DOCT[d.s])} · appendice del testo coordinato, p. ${d.pg} del PDF</div><h1 style="font-size:1.15rem">${esc(d.t)}</h1>${d.o ? `<p class="small" style="margin:6px 0 0"><b>Oggetto:</b> ${linkDoc(d.o)}</p>` : ''}${refs ? `<div class="ckrefs" style="margin-top:8px">${refs}</div>` : ''}</div>
+    <div class="txt doc">${(T[id] || []).map(p => `<p>${linkDoc(p)}</p>`).join('')}</div>
+    <div class="hint">Testo estratto automaticamente dal PDF: tabelle e schemi possono risultare disallineati; per questi consultare il PDF (p. ${d.pg}).</div>`;
+}
+async function vDocs(v, q) {
+  const tk = ++RT; setTab('strumenti'); setHead('Interpelli e circolari', 'Appendice del testo coordinato', {back: true}); loading(v);
+  let A; try { A = await appIndex(); } catch (e) { if (tk === RT) v.innerHTML = '<div class="empty">Non disponibile offline: apri l’app una volta con la rete.</div>'; return; }
+  if (tk !== RT) return;
+  const st = {t: q.get('t') || 'I', f: q.get('f') || ''};
+  const draw = () => {
+    const f = norm(st.f).trim().split(/\s+/).filter(Boolean);
+    const L = A.list.filter(d => d.s === st.t && (!f.length || f.every(w => norm(d.t + ' ' + d.o + ' ' + d.a.map(a => 'art ' + a).join(' ')).includes(w)))).sort((x, y) => y.id.localeCompare(x.id));
+    $('#dl').innerHTML = L.length ? `<div class="list">${L.map(docRow).join('')}</div>` : '<div class="empty">Nessun documento.</div>';
+  };
+  v.innerHTML = `<div class="seg ckf" style="margin:0 0 10px">${[['I', 'Interpelli'], ['C', 'Circolari'], ['L', 'Lettere e note']].map(([k, l]) => `<a href="#" data-t="${k}" class="${st.t === k ? 'on' : ''}">${l} (${A.list.filter(d => d.s === k).length})</a>`).join('')}</div>
+    <div class="srch"><input id="df" placeholder="Filtra: parola o numero di articolo" value="${esc(st.f)}"></div><div id="dl"></div>`;
+  draw();
+  v.onclick = e => { const a = e.target.closest('[data-t]'); if (!a) return; e.preventDefault(); st.t = a.dataset.t; v.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === a)); history.replaceState(null, '', '#/docs?t=' + st.t); draw(); };
+  v.oninput = e => { if (e.target.id === 'df') { st.f = e.target.value; draw(); } };
+}
+
+/* ---------------- riepilogo: condivisione e PDF ---------------- */
+function pdfSafe(s) {
+  return String(s || '').replace(/→/g, '›').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[  ]/g, ' ')
+    .replace(/[^\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ\n]/g, '');
+}
+function loadJsPDF() {
+  if (window.jspdf) return Promise.resolve(window.jspdf);
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'vendor/jspdf-2.5.2.umd.min.js'; s.onload = () => ok(window.jspdf); s.onerror = () => ko(new Error('jsPDF non disponibile')); document.head.appendChild(s); });
+}
+function ckFileName(sp, ext) { return ('Sopralluogo ' + fmtISO(sp.data).replace(/\//g, '-') + ' ' + (sp.tit || '')).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.' + ext; }
+function ckPdf(jspdf, C, sp, list) {
+  const doc = new jspdf.jsPDF({unit: 'mm', format: 'a4'});
+  const W = 210, M = 16, CW = W - 2 * M, BOT = 282;
+  let y = M;
+  const S = ckSet(C, sp.set);
+  const font = (st, sz, col) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...(col || [22, 34, 46])); };
+  const need = h => { if (y + h > BOT) { doc.addPage(); y = M; } };
+  const para = (txt, st, sz, col, indent, gap) => {
+    font(st, sz, col); const lh = sz * 0.42;
+    const lines = doc.splitTextToSize(pdfSafe(txt), CW - (indent || 0));
+    for (const ln of lines) { need(lh); doc.text(ln, M + (indent || 0), y + lh * 0.8); y += lh; }
+    y += gap == null ? 1.2 : gap;
+  };
+  // intestazione
+  doc.setFillColor(11, 49, 85); doc.rect(0, 0, W, 30, 'F');
+  font('bold', 15, [255, 255, 255]); doc.text(pdfSafe(doc.splitTextToSize(sp.tit || 'Sopralluogo', CW)[0]), M, 13);
+  font('normal', 9.5, [220, 230, 240]);
+  doc.text(pdfSafe('Data del sopralluogo: ' + fmtISO(sp.data) + (sp.ind ? '   ·   Sede operativa: ' + sp.ind : '')), M, 20, {maxWidth: CW});
+  doc.text(pdfSafe('Settore: ' + (S ? S.t : sp.set) + '   ·   Non conformità rilevate ai sensi del D.Lgs. 81/2008'), M, 25.5, {maxWidth: CW});
+  y = 38;
+  const its = ckVisibleItems(C, sp), nko = its.filter(i => sp.s[i.id] === 'ko').length, ndone = its.filter(i => sp.s[i.id]).length;
+  para(`Voci valutate: ${ndone} su ${its.length} · non conformi: ${nko} · violazioni distinte: ${list.length}`, 'normal', 9.5, [86, 100, 114], 0, 4);
+  if (!list.length) para('Nessuna voce segnata come non conforme.', 'italic', 11);
+  list.forEach((x, k) => {
+    need(22);
+    doc.setDrawColor(214, 222, 230); doc.line(M, y, W - M, y); y += 4;
+    para(`${k + 1}. Violazione dell’${ckRef(x.p).replace(/^Art\./, 'art.')} D.Lgs. 81/2008${x.og ? ', in relazione all’' + ckOgLabel(x.og).replace(/^All\./, 'Allegato') : ''}`, 'bold', 11.5, [11, 49, 85], 0, 1.5);
+    x.items.forEach(i => {
+      para('Riscontro: ' + i.t, 'normal', 10, null, 3, 0.6);
+      if (sp.n[i.id]) para('Osservazioni: ' + sp.n[i.id], 'italic', 9.5, [60, 72, 84], 3, 0.6);
+    });
+    y += 1;
+    const es = [...new Set(x.items.flatMap(i => ckEntriesFor(i, x.p)))];
+    if (!es.length) para('Sanzione: nessun riquadro sanzionatorio collegato nel testo – verificare.', 'italic', 9.5, [120, 60, 60], 3);
+    es.forEach(e => {
+      para(`${e.kind === 'P' ? 'Sanzione penale' : 'Sanzione amministrativa'} (${e.dest.replace(/^Sanzioni\s*/i, '')})`, 'bold', 9.5, e.kind === 'P' ? [163, 18, 58] : [138, 109, 0], 3, 0.4);
+      para(eplain(e), 'normal', 9.5, null, 3, 0.4);
+      ckAmountText(e).forEach(t => para('› ' + t, 'normal', 9.5, [29, 122, 77], 3, 0.4));
+      y += 1;
+    });
+    const o = ckOmo(x.p, x.og);
+    if (o) para(`Categoria omogenea (art. ${o[0]}, co. ${o[1].slice(1)} D.Lgs. 81/2008)${x.items.length > 1 ? ': unica violazione per le voci sopra indicate' : ''}; precisare in contestazione i singoli precetti violati.`, 'italic', 9, [86, 100, 114], 3);
+    y += 2;
+  });
+  // piè di pagina
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); font('normal', 7.5, [120, 130, 140]);
+    doc.text(pdfSafe('Bozza di lavoro generata dall’app personale “Testo Unico Sulla Sicurezza Sul Lavoro” (non ufficiale) · testo coordinato D.Lgs. 81/2008 ed. ottobre 2026 · importi da verificare'), M, 291, {maxWidth: CW - 20});
+    doc.text(`${i}/${n}`, W - M, 291, {align: 'right'});
+  }
+  return doc.output('blob');
+}
+async function shareOrDownload(blob, name, title) {
+  const file = new File([blob], name, {type: blob.type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 /* ---------------- lazy data (formazione, ateco) ---------------- */
@@ -1522,6 +1866,7 @@ async function boot() {
     D = await r.json();
     prep();
     route();
+    setTimeout(() => appIndex().catch(() => {}), 400);   // interpelli/circolari anche nella ricerca
     // dopo un aggiornamento automatico: torna dove si era e avvisa
     try {
       const r = JSON.parse(sessionStorage.getItem('tu81.resume') || 'null'); sessionStorage.removeItem('tu81.resume');

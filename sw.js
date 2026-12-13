@@ -2,12 +2,12 @@
 // Per pubblicare una nuova versione (testo o app) basta cambiare VERSION.
 // Le immagini (pagine originali, Accordo, icone) stanno in una cache separata che sopravvive agli aggiornamenti:
 // cambiare ASSETS solo se si modifica un'immagine già esistente con lo stesso nome.
-const VERSION = 'tu81-1.6.1';
+const VERSION = 'tu81-1.7.0';
 const ASSETS = 'tu81-assets-1';
-const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'manifest.webmanifest'];
+const CORE = ['./', 'index.html', 'data.json', 'formazione.json', 'ateco.json', 'checklist.json', 'appidx.json', 'appdoc.json', 'manifest.webmanifest'];
 const STATIC = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'img/tab-cerca.png', 'img/tab-articoli.png', 'img/tab-allegati.png', 'img/tab-strumenti.png',
-  'img/articoli.png', 'img/allegati.png', 'img/sospensione.png', 'img/preferiti.png', 'img/impostazioni.png', 'img/formazione.png', 'img/ateco.png', 'img/sopralluogo.png', 'img/impresa.png'];
+  'img/articoli.png', 'img/allegati.png', 'img/sospensione.png', 'img/preferiti.png', 'img/impostazioni.png', 'img/formazione.png', 'img/ateco.png', 'img/sopralluogo.png', 'img/impresa.png', 'img/interpelli.png', 'vendor/jspdf-2.5.2.umd.min.js'];
 
 // scarica in parallelo (max n alla volta)
 async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({length: n}, async () => { while (i < list.length) { const x = list[i++]; try { await fn(x); } catch (err) {} } })); }
